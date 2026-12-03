@@ -14,7 +14,7 @@
    INPUT   the app (KW_APP, default ../../Backend/knowhereApp): the flat widget store + sidecars, server.js (injectAccent),
            knowhere.html (the subject colours), pipeline/gamsat/map.json (the shelf count, a picture's science),
            pipeline/gamsat/knowhow.json (GOATED lines, for a Stemlord picture off the pills).
-   OUTPUT  gamsat.html · widgets/gamsat-<slug>.html (the three pills + the Stemlord picture). A gamsat-*.html widget no
+   OUTPUT  gamsat.html · gamsat-free.html · gamsat-free-<k>.html (one per free model, 3 Dec) · widgets/gamsat-<slug>.html (the three pills + the Stemlord picture). A gamsat-*.html widget no
            longer referenced is listed as stale (delete it with git rm). sitemap.xml: knowhere-seo-v2.sh keeps the /gamsat row (PAGES, kind="ext").
    Dry run by default; --apply writes, then reads every file back.                                              */
 import fs from 'node:fs';
@@ -161,36 +161,64 @@ const vid = STEMLORD.video
    chemistry and physics, two for the maths. They are the eleven she filmed for the Facebook groups (17 Nov), so a
    person who saw a clip can be sent the same model: /gamsat-free?k=<key>. hook = the clip's caption hook; tip = the
    GOATED knowhow line, rewritten without the leading "Stimuli" the way the /gamsat pills are (13 Nov).
-   A flat file, not gamsat/free: a gamsat/ folder would make the static server redirect /gamsat to /gamsat/. */
+   A flat file, not gamsat/free: a gamsat/ folder would make the static server redirect /gamsat to /gamsat/.
+   ONE PAGE PER MODEL (3 Dec 2026, the 22 Nov handover's "later"): each model also gets its own indexable page,
+   /gamsat-free-<k> (gamsat-free-<k>.html), its own canonical, built from the same row: name = what the model is in plain
+   words (the title is "<name>, as a model you can move"), desc = the meta description's first sentence. Flat files for the
+   same reason as above: a gamsat-free/ folder would make express.static redirect /gamsat-free to /gamsat-free/. The ?k=
+   deep links on /gamsat-free stay (the Facebook and Reddit replies point at them). A new row needs its plumbing first or
+   the build stops: a sitemap.xml row, server.js SEO_PAGES and a knowhere-seo-v2.sh PAGES entry (see the checks below). */
 const FREE = [
   { s: 'Biology', items: [
-    { k: 'cardiac',  id: 'cpt_ec3e3df3', hook: 'Valves don’t decide anything. Pressure does.',
+    { k: 'cardiac',  id: 'cpt_ec3e3df3', name: 'The cardiac cycle and blood pressure',
+      desc: 'Play one heartbeat and watch the valves open and shut as the pressures cross, then stiffen the aorta or narrow a valve.',
+      hook: 'Valves don’t decide anything. Pressure does.',
       tip: 'Pressure traces with a stiff aorta or a narrow valve, and a question about what the cuff reads. The trap: taking the ventricle’s peak as the systolic reading.' },
-    { k: 'oxygen',   id: 'cpt_aff549d0', hook: 'Your blood hands over about a quarter of its oxygen. On purpose.',
+    { k: 'oxygen',   id: 'cpt_aff549d0', name: 'The oxygen–haemoglobin curve',
+      desc: 'Shift the oxygen–haemoglobin curve with pH, CO₂, temperature and 2,3-BPG and see how much oxygen the blood hands over.',
+      hook: 'Your blood hands over about a quarter of its oxygen. On purpose.',
       tip: 'A new pigment or a shifted curve. The trap: reading higher affinity as better delivery, when it means less oxygen unloaded.' },
-    { k: 'membrane', id: 'cpt_dab40bb8', hook: 'Every neuron sits at about −70 mV. Mostly it’s potassium’s doing.',
+    { k: 'membrane', id: 'cpt_dab40bb8', name: 'The resting membrane potential',
+      desc: 'Change the potassium outside a neuron, switch the pump off, and watch the −70 mV resting potential move.',
+      hook: 'Every neuron sits at about −70 mV. Mostly it’s potassium’s doing.',
       tip: 'Changed K⁺ or Na⁺ data, and a question about which way the voltage moves. The trap: crediting the pump, not the K⁺ leak, with the −70 mV.' },
   ] },
   { s: 'Chemistry', items: [
-    { k: 'gases',       id: 'cpt_5661c185', hook: 'In a gas mixture, every gas acts like it’s alone in the room.',
+    { k: 'gases',       id: 'cpt_5661c185', name: 'Partial pressures in a gas mixture',
+      desc: 'Change the total pressure for air, dive gas or altitude and watch each gas’s partial pressure move with it.',
+      hook: 'In a gas mixture, every gas acts like it’s alone in the room.',
       tip: 'Altitude or dive gas given as percentages. The trap: treating 21% oxygen as the same dose when its partial pressure has moved.' },
-    { k: 'amino-acids', id: 'cpt_ea910aec', hook: 'The same amino acid changes its charge depending on where you put it.',
+    { k: 'amino-acids', id: 'cpt_ea910aec', name: 'Amino acid charge and pKa',
+      desc: 'Slide the pH and watch glycine, histidine, lysine and more gain or lose charge, with the titration curve beside it.',
+      hook: 'The same amino acid changes its charge depending on where you put it.',
       tip: 'A pKa table or a titration curve, and a question about charge at some pH. The trap: averaging the wrong two pKas for the isoelectric point.' },
-    { k: 'sn1-sn2',     id: 'cpt_8fdbc412', hook: 'One attacks from behind. The other waits.',
+    { k: 'sn1-sn2',     id: 'cpt_8fdbc412', name: 'SN1 and SN2 reactions',
+      desc: 'Pick the substrate, the nucleophile and the solvent, then run the reaction and watch it go SN1 or SN2.',
+      hook: 'One attacks from behind. The other waits.',
       tip: 'Rate data or a product’s R/S label. The trap: assuming inversion must flip R to S, when the priority order can keep the letter.' },
   ] },
   { s: 'Physics', items: [
-    { k: 'ohm',      id: 'cpt_72b311a0', hook: 'Ohm’s law is a straight line only while the temperature holds steady.',
+    { k: 'ohm',      id: 'cpt_72b311a0', name: 'Ohm’s law and resistance',
+      desc: 'Change a wire’s material, length, diameter or temperature and watch the I–V line tilt, or bend for a filament globe.',
+      hook: 'Ohm’s law is a straight line only while the temperature holds steady.',
       tip: PILLS.find(p => p.id === 'cpt_72b311a0').tip },
-    { k: 'pressure', id: 'cpt_b108f2f2', hook: 'Pressure only cares how deep you are, not the shape of the container.',
+    { k: 'pressure', id: 'cpt_b108f2f2', name: 'Pressure and depth in a fluid',
+      desc: 'Lower a probe through water, seawater or mercury and watch the pressure climb with depth, whatever the container’s shape.',
+      hook: 'Pressure only cares how deep you are, not the shape of the container.',
       tip: 'A diver, a dam or an odd-shaped tank. The trap: reading gauge pressure as absolute, or letting the shape, not the depth, set the pressure.' },
-    { k: 'flow',     id: 'cpt_94bb0237', hook: 'Halve the radius and the flow drops to a sixteenth.',
+    { k: 'flow',     id: 'cpt_94bb0237', name: 'Flow through a tube and the r⁴ rule',
+      desc: 'Narrow a vessel, thicken the blood or change the pressure, and watch the flow fall with the radius to the fourth power.',
+      hook: 'Halve the radius and the flow drops to a sixteenth.',
       tip: 'A narrowed artery or a stenosis table. The trap: scaling flow with r or r², not r⁴, so a 10% narrowing looks trivial.' },
   ] },
   { s: 'Maths', items: [
-    { k: 'estimating', id: 'cpt_6e2c57ea', hook: 'Round to the leading digit and you’re close enough to pick the answer.',
+    { k: 'estimating', id: 'cpt_6e2c57ea', name: 'Estimating to check your answer',
+      desc: 'Round to the leading digit, do the sum in your head, and catch a slipped decimal point before you pick an option.',
+      hook: 'Round to the leading digit and you’re close enough to pick the answer.',
       tip: 'Options a power of ten apart, so a leading-digit estimate decides it. The trap: rounding every value down and landing a step under.' },
-    { k: 'log-scales', id: 'cpt_071e8b8b', hook: 'On a normal ruler, a millimetre and a kilometre are both stuck at zero.',
+    { k: 'log-scales', id: 'cpt_071e8b8b', name: 'Log scales and orders of magnitude',
+      desc: 'Slide one value along a normal ruler and a log ruler at once, and see why every ×10 step is the same length.',
+      hook: 'On a normal ruler, a millimetre and a kilometre are both stuck at zero.',
       tip: 'pH, decibels or populations on a log axis. The trap: reading equal steps as equal amounts, when each step multiplies by ten.' },
   ] },
 ];
@@ -200,7 +228,8 @@ for (const g of FREE) for (const it of g.items) {
   if (!goatedLine(it.id)) die(it.id + ' has no goated knowhow line, so it is not ready to be a free model');
   const x = picture(it.id);
   if (x.science !== g.s) die(`${it.id} is ${x.science} on the map, not ${g.s}`);
-  F[it.k] = { s: x.science, n: x.title, src: x.src, id: x.kwId, h: it.hook, t: it.tip };
+  if (!it.name || !it.desc) die(it.k + ' needs a plain-words name and a desc for its own page');
+  F[it.k] = { s: x.science, n: x.title, src: x.src, id: x.kwId, h: it.hook, t: it.tip, u: '/gamsat-free-' + it.k };
   FORDER.push(it.k);
 }
 const NFREE = FORDER.length, FMORE = shelf - NFREE;
@@ -630,7 +659,7 @@ const FLD = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'ListItem', position: 2, name: 'GAMSAT', item: GURL },
     { '@type': 'ListItem', position: 3, name: 'Free models', item: FURL } ] },
   { '@type': 'ItemList', '@id': FURL + '#models', name: 'Free GAMSAT Section 3 models',
-    itemListElement: FORDER.map((k, i) => ({ '@type': 'ListItem', position: i + 1, name: F[k].n, url: FURL + '?k=' + k })) },
+    itemListElement: FORDER.map((k, i) => ({ '@type': 'ListItem', position: i + 1, name: F[k].n, url: 'https://knowhere.me' + F[k].u })) },   /* 3 Dec: each model's own page */
 ] });
 const picker = FREE.map(g => `      <div class="fcol">
         <span class="kicker dim">${esc(g.s)}</span>
@@ -687,7 +716,10 @@ ${CSS}
 @media (max-width:480px){.kt2 .fpick{gap:14px 10px}.kt2 .fbtn{font-size:13px;padding:10px 11px;border-radius:10px}}
 .kt2 .fnow{display:grid;gap:12px;margin:34px 0 16px;scroll-margin-top:100px}
 .kt2 .fnow h2{font-size:clamp(24px,3.4vw,36px);line-height:1.12;font-weight:800}
-.kt2 .fnext{display:flex;justify-content:flex-end;margin-top:16px}
+.kt2 .fnext{display:flex;justify-content:flex-end;align-items:center;gap:14px 20px;flex-wrap:wrap;margin-top:16px}
+.kt2 .fnext .own{margin-right:auto;font-size:14px;color:var(--dim)}
+.kt2 .fnext .own:hover{color:var(--ink)}
+.kt2 .fnext .own span{border-bottom:1px solid rgba(123,234,90,.5)}
 .kt2 .pill.free{display:inline-flex;align-items:center}
 .kt2 .claim .alt{font-size:14px;color:var(--dim)}
 .kt2 .claim .alt a{color:var(--ink);border-bottom:1px solid rgba(123,234,90,.5)}
@@ -723,7 +755,7 @@ ${picker}
       </div>
     </div>
     <div class="ks-stage" id="ksStage"><iframe id="ksFrame" src="${F0.src}" title="${esc(F0.n)}, a live knowscape" scrolling="no" loading="eager"></iframe></div>
-    <div class="fnext"><button type="button" class="btn btn-run" id="fNext">next model →</button></div>
+    <div class="fnext"><a class="own" id="fOwn" href="${F0.u}"><span>open this one on its own page</span> ↗</a><button type="button" class="btn btn-run" id="fNext">next model →</button></div>
   </div>
 </section>
 
@@ -763,6 +795,7 @@ ${FOOT}</div>
     document.getElementById('fEye').textContent = F[k].s + ' \\u00b7 ' + F[k].n;
     document.getElementById('fHook').textContent = F[k].h;
     document.getElementById('fTip').textContent = F[k].t;
+    document.getElementById('fOwn').href = F[k].u;
     try { history.replaceState(null, '', location.pathname + '?k=' + k); } catch(e){}
     if (scroll) document.getElementById('fnow').scrollIntoView({behavior:'smooth', block:'start'});
   }
@@ -788,9 +821,175 @@ ${FOOT}</div>
 `;
 out.push(['gamsat-free.html', free]);
 
+/* ══ /gamsat-free-<k> (3 Dec 2026): one indexable page per free model ═════════════════════════════════════════════
+   Same head, nav, offer and footer as /gamsat-free; one model, no picker. "next model" is a real link to the next page
+   (in the hub's order, wrapping), so search can walk all eleven; "all <n> free models" goes back to the hub.
+   Umami keeps its shapes: gamsat_free_view {k} on load, gamsat_scape {k, via: 'next', page: 'free'} on "next model",
+   gamsat_cta {where, page: 'free'} on every data-g link. Umami's own URL tells a model page from the hub. */
+const MODEL_TITLE = n => `${n}, as a model you can move`;
+const BANNED_TITLE = [/score/i, /every subject/i, /free week|free trial/i, /guarantee/i, /\bpass(es|ed)?\b/i];   /* Cat (3 Dec), D87: a title or description never promises a score or a free week */
+const MCSS = `/* gamsat-free model pages (3 Dec 2026) */
+.kt2 .hero.free{padding-block:72px 36px}
+.kt2 .hero.free h1{font-size:clamp(30px,4.8vw,52px)}
+.kt2 .hero.free .lede{margin:0 auto;text-align:center}
+.kt2 .mnow{display:grid;gap:12px;margin:0 0 22px}
+.kt2 .mnext{display:flex;justify-content:space-between;align-items:center;gap:14px 20px;flex-wrap:wrap;margin-top:16px}
+.kt2 .mnext .back{font-size:14px;color:var(--dim)}
+.kt2 .mnext .back:hover{color:var(--ink)}
+.kt2 .mnext .back span{border-bottom:1px solid rgba(123,234,90,.5)}
+.kt2 .mnext .btn-run{text-transform:none;font-weight:600;font-size:14.5px;line-height:1.25;text-align:left}
+.kt2 .mnext .btn-run b{font-weight:800}
+.kt2 .claim .alt{font-size:14px;color:var(--dim)}
+.kt2 .claim .alt a{color:var(--ink);border-bottom:1px solid rgba(123,234,90,.5)}`;
+const models = [];   /* [file, k, title] */
+FORDER.forEach((k, i) => {
+  const it = FREE.flatMap(g => g.items).find(x => x.k === k), m = F[k];
+  const nk = FORDER[(i + 1) % FORDER.length], nx = F[nk], nit = FREE.flatMap(g => g.items).find(x => x.k === nk);
+  const url = 'https://knowhere.me' + m.u, title = MODEL_TITLE(it.name);
+  const htitle = `${title} — GAMSAT · knowhere`;
+  const desc = `${it.desc} A free GAMSAT Section 3 model, no login.`;
+  for (const re of BANNED_TITLE) if (re.test(htitle) || re.test(desc)) die(`${k}: the title or description says ${re}`);
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': GORG['@id'], name: 'knowhere', url: 'https://knowhere.me/' },
+    { '@type': 'WebPage', '@id': url + '#webpage', url, name: htitle, description: desc, inLanguage: 'en-AU', publisher: GORG,
+      isAccessibleForFree: true, isPartOf: { '@id': FURL + '#webpage' }, breadcrumb: { '@id': url + '#breadcrumb' }, mainEntity: { '@id': url + '#model' } },
+    { '@type': 'BreadcrumbList', '@id': url + '#breadcrumb', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'knowhere', item: 'https://knowhere.me/' },
+      { '@type': 'ListItem', position: 2, name: 'GAMSAT', item: GURL },
+      { '@type': 'ListItem', position: 3, name: 'Free models', item: FURL },
+      { '@type': 'ListItem', position: 4, name: it.name, item: url } ] },
+    { '@type': 'LearningResource', '@id': url + '#model', name: title, description: it.desc, learningResourceType: 'Interactive model',
+      isAccessibleForFree: true, inLanguage: 'en-AU', provider: GORG, about: ['GAMSAT Section 3', m.s, it.name],
+      audience: { '@type': 'Audience', audienceType: 'GAMSAT candidates, including those from non-science backgrounds' } },
+  ] });
+  const html = `<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- KNOWHERE:GAMSAT-FREE-MODEL v1 · ${k} · generated by build-gamsat-page.mjs (3 Dec 2026) · DO NOT HAND-EDIT: re-run the generator. -->
+<title>${esc(htitle)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#070708">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="knowhere">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}. Free. No login.">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="https://knowhere.me/og-gamsat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="knowhere · GAMSAT Section 3 · you can read the question. you just don't speak science. yet.">
+<meta property="og:locale" content="en_AU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}. Free. No login.">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="https://knowhere.me/og-gamsat.png">
+<script type="application/ld+json">${ld}</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="ee8e1d64-1100-4281-8ca5-179736bcc3e0" data-auto-track="false" data-domains="knowhere.me,app.knowhere.me"></script>
+<script defer src="/knowhere-pixel.js?v=4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="/knowhere-marks.js?v=2"></script>
+<style>
+${CSS}
+${MCSS}
+</style>
+</head>
+<body>
+<div class="kt2">
+
+${NAV}
+<section class="hero free" id="top">
+  <div class="dust" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="kicker">GAMSAT Section 3 · ${esc(m.s)} · free, no login</span>
+    <h1><span class="l2">${esc(it.name)},<br><span class="brat">as a model you can move.</span></span></h1>
+    <p class="lede"><b>${esc(it.hook)}</b><br>Change something and watch what happens. This is the exact model you get in the app.</p>
+  </div>
+</section>
+
+<section id="model" style="padding-top:0">
+  <div class="wrap">
+    <div class="mnow">
+      <div class="knowhow">
+        <span class="lab">What Section 3 stimuli hand you</span>
+        <p>${esc(it.tip)}</p>
+      </div>
+    </div>
+    <div class="ks-stage" id="ksStage"><iframe id="ksFrame" src="${m.src}" title="${esc(m.n)}, a live knowscape" scrolling="no" loading="eager"></iframe></div>
+    <div class="mnext"><a class="back" href="/gamsat-free" data-g="model-all"><span>all ${NW} free models</span></a><a class="btn btn-run" id="mNext" href="${nx.u}">next model: <b>${esc(nit.name)}</b> →</a></div>
+  </div>
+</section>
+
+<section class="claim" id="claim">
+  <div class="wrap">
+    <span class="kicker" data-float>That’s one of ${NW} free. There are ${FMORE} more.</span>
+    <h2 data-float>Liked moving it?<br><span class="brat">The whole shelf moves like that.</span></h2>
+    <div class="offer" id="claimCard" data-float>
+      <span class="chip">Founding 30</span>
+      <h3>A$99 once.<br>Both 2027 sittings.</h3>
+      <p class="sub">All ${shelf} Section 3 concepts: physics, chemistry, biology and the maths, written for an adult who hasn’t touched science since school.<br>One payment, nothing renews.</p>
+      <a class="btn btn-purple" href="${SIGNUP}" data-g="model-claim">claim a founding seat</a>
+    </div>
+    <p class="alt" data-float>Not sure yet? <a href="/gamsat-free" data-g="model-free">Try all ${NW} free models →</a></p>
+  </div>
+</section>
+
+${FOOT}</div>
+
+<script>
+(function(){
+  /* ── config, from build-gamsat-page.mjs ── */
+  var K = ${JSON.stringify(k)}, NEXT = ${JSON.stringify(nk)}, ID = ${JSON.stringify(m.id)};
+  (function inj(){ if(!window.KnowhereMarks){ return setTimeout(inj,60); } document.querySelectorAll('[data-kw-logo]').forEach(function(el){ el.innerHTML=window.KnowhereMarks.logoSvg(parseInt(el.getAttribute('data-kw-logo')||'24',10)); }); })();
+  function track(n,d){ try{ if(window.umami){ d=d||{}; d.cohort='gamsat'; window.umami.track(n,d); } }catch(e){} }
+  /* the door is open (16 Nov): every claim link goes to signup */
+  document.querySelectorAll('a[data-claim]').forEach(function(a){ a.href = ${JSON.stringify(SIGNUP)}; });
+  document.querySelectorAll('[data-g]').forEach(function(a){ a.addEventListener('click', function(){ track('gamsat_cta', {where: a.getAttribute('data-g'), page: 'free'}); }); });
+  document.getElementById('mNext').addEventListener('click', function(){ track('gamsat_scape', {k: NEXT, via: 'next', page: 'free'}); });
+  var f = document.getElementById('ksFrame');
+  window.addEventListener('message', function(e){ var d = e && e.data; if (!d || d.kwId !== ID || !d.kwH) return; var h = Math.max(480, Math.min(2600, d.kwH)); if (Math.abs(parseInt(f.style.height||0,10) - h) > 8) f.style.height = h + 'px'; });
+
+  /* ── scroll float ── */
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && window.IntersectionObserver){
+    document.documentElement.classList.add('kw-float');
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold: 0.12});
+    document.querySelectorAll('[data-float]').forEach(function(el){ if (el.getBoundingClientRect().top < window.innerHeight * 0.85) el.classList.add('in'); else io.observe(el); });
+  }
+  track('gamsat_free_view', {k: K});
+})();
+</script>
+</body>
+</html>
+`;
+  const file = 'gamsat-free-' + k + '.html';
+  out.push([file, html]); models.push([file, k, title]);
+});
+
+/* the plumbing each model page needs, read off disk (the build stops if one is missing; add it by hand, never by a
+   fresh-clone SEO regen, which churns every lastmod): its sitemap row, server.js SEO_PAGES, knowhere-seo-v2.sh PAGES */
+{
+  const sm = fs.readFileSync('sitemap.xml', 'utf8'), sv = fs.readFileSync('server.js', 'utf8'), seo = fs.readFileSync('knowhere-seo-v2.sh', 'utf8');
+  const sp = (/const SEO_PAGES = new Set\((\[.*?\])\);/.exec(sv) || die('server.js: SEO_PAGES not found'))[1];
+  const set = new Set(JSON.parse(sp));
+  for (const [file, k] of models) {
+    const slug = 'gamsat-free-' + k;
+    if (!sm.includes(`<loc>https://knowhere.me/${slug}</loc>`)) die(`sitemap.xml has no row for /${slug}`);
+    if (!set.has(slug)) die(`server.js SEO_PAGES has no "${slug}"`);
+    if (!seo.includes(`"${file}": dict(path="/${slug}", kind="ext"`)) die(`knowhere-seo-v2.sh PAGES has no ext entry for ${file}`);
+  }
+}
+
 /* ── checks before anything is written ── */
 for (const [f, c] of out) for (const re of BANNED) if (re.test(c)) die(`${f} says ${re} — not on an adult GAMSAT page`);
-for (const [f, c] of [['gamsat.html', page], ['gamsat-free.html', free]]) for (const re of BANNED_TEXT) if (re.test(c)) die(`${f} says ${re} — never promise a held seat`);
+for (const [f, c] of out.filter(([f]) => !f.startsWith('widgets/'))) for (const re of BANNED_TEXT) if (re.test(c)) die(`${f} says ${re} — never promise a held seat`);
 for (const p of pics.values()) if (!page.includes(p.src) && !free.includes(p.src)) die('no page references ' + p.src);   /* keeps the concept builder's stale-widget sweep off them */
 const mine = new Set(out.map(([f]) => f));
 const stale = fs.readdirSync('widgets').filter(f => /^gamsat-.+\.html$/.test(f) && !mine.has('widgets/' + f));
