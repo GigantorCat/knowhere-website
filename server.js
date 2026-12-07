@@ -411,7 +411,7 @@ app.get(/^\/([A-Za-z0-9-]+)\/?$/, (req, res, next) => {
 // /KNOWHERE:GO-LINKS
 
 // KNOWHERE:SEO-REDIRECTS v2 — canonical host + clean URLs (301). www -> apex, /x.html -> /x, /index.html -> / (http->https is Railway's job)
-const SEO_PAGES = new Set(["compare", "experience-it", "for-parents", "for-teachers", "for-your-it-team", "gamsat", "gamsat-free", "gamsat-free-amino-acids", "gamsat-free-cardiac", "gamsat-free-estimating", "gamsat-free-flow", "gamsat-free-gases", "gamsat-free-log-scales", "gamsat-free-membrane", "gamsat-free-ohm", "gamsat-free-oxygen", "gamsat-free-pressure", "gamsat-free-sn1-sn2", "how-it-works", "know-us", "mission", "press", "pricing", "privacy", "talk-to-us", "teacher-terms", "terms", "waitlist"]);
+const SEO_PAGES = new Set(["compare", "experience-it", "for-parents", "for-teachers", "for-your-it-team", "gamsat", "gamsat-free", "gamsat-free-amino-acids", "gamsat-free-cardiac", "gamsat-free-chirality", "gamsat-free-enzymes", "gamsat-free-estimating", "gamsat-free-eye", "gamsat-free-flow", "gamsat-free-gases", "gamsat-free-log-scales", "gamsat-free-membrane", "gamsat-free-ohm", "gamsat-free-oxygen", "gamsat-free-prefixes", "gamsat-free-pressure", "gamsat-free-sn1-sn2", "gamsat-free-variation", "how-it-works", "know-us", "mission", "press", "pricing", "privacy", "talk-to-us", "teacher-terms", "terms", "waitlist"]);
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   const host = String(req.headers.host || '').toLowerCase();

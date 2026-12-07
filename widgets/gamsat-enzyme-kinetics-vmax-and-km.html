@@ -1,0 +1,470 @@
+<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Enzyme kinetics: Vmax and Km — live knowscape</title><style id="kwMobFix">body{padding-bottom:30px!important;margin-bottom:0!important}hr{display:none!important}.kw-foot{display:none!important}
+@media (max-width:480px){*{min-width:0;overflow-wrap:anywhere}div{flex-wrap:wrap}canvas,svg,img,video{max-width:100%!important;height:auto!important}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;max-width:100%}}
+body>*:last-child{margin-bottom:0!important;padding-bottom:0!important}html,body,body>*{min-height:0!important}
+@media (max-width:640px){h1{font-size:clamp(16px,4.5vw,25px)!important;font-weight:800!important;line-height:1.15!important}}</style></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --bg: #0B0D0C;
+  --bg2: #12160F;
+  --acc: #5AADD4;
+  --acc-rgb: 90, 173, 212;
+  --ag:  rgba(var(--acc-rgb),.7);
+  --ag1: rgba(var(--acc-rgb),.12);
+  --ag2: rgba(var(--acc-rgb),.45);
+  --amb: #FAC775;
+  --ink: #EDEDE8;
+  --ink-dim: #8C9389;
+  --line: #262B26;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 80% at 50% -10%, #11160F 0%, #0B0D0C 55%);font-family:'Geist',sans-serif;color:var(--ink);min-height:100vh;padding:40px 16px 0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+.ek-wrap{max-width:720px;margin:0 auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ek-wrap h1{font-family:'Geist',sans-serif;font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-height:1.05;margin:0 0 14px;color:var(--ink)}
+.ek-intro{font-size:15.5px;font-weight:400;color:var(--ink-dim);max-width:58ch;line-height:1.55;margin:0 0 26px}
+.card{background:linear-gradient(180deg,#12160F,#0d100b);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 var(--ag1);margin-bottom:22px}
+.card.ek-sec{border-radius:14px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.card-label{font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;color:var(--ink);letter-spacing:.04em}
+.ek-live{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;color:var(--acc);letter-spacing:.06em}
+.u{text-transform:none}
+.ek-hint{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim);margin:0 0 12px;line-height:1.5}
+.canvas-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px var(--ag1)}
+.canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ek-ovl{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:9px 16px;font-family:'JetBrains Mono',monospace;font-size:14px;text-transform:uppercase;color:var(--acc);text-align:center;letter-spacing:.03em;line-height:1.35}
+.ek-qlabel{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;color:var(--ink-dim);letter-spacing:.06em;margin:18px 0 10px}
+.ek-toggles{display:flex;gap:10px;flex-wrap:wrap}
+.ek-toggles button{flex:1 1 0;font-family:'JetBrains Mono',monospace;font-size:12px;padding:12px;border-radius:999px;background:#12160F;border:1px solid var(--line);color:var(--ink-dim);cursor:pointer;transition:background .2s,border-color .2s,color .2s,box-shadow .2s;white-space:nowrap}
+.ek-toggles button[aria-pressed="true"]{background:rgba(var(--acc-rgb),.1);border:1px solid var(--acc);color:var(--acc);box-shadow:0 0 22px rgba(var(--acc-rgb),.18)}
+.ek-toggles button:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
+.ek-ctl{margin-top:18px}
+.ek-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;color:var(--ink-dim);letter-spacing:.06em;margin-bottom:10px}
+.ek-row b{font-weight:500;color:var(--acc);font-size:12px;letter-spacing:.02em;text-transform:none}
+.ek-slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;margin:6px 0 0;background:linear-gradient(90deg, var(--acc) var(--fill,0%), #23291f var(--fill,0%));outline:none;cursor:pointer}
+.ek-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:#0B0D0C;border:2px solid var(--acc);box-shadow:0 0 16px var(--ag), 0 0 4px var(--ag);transition:box-shadow .15s}
+.ek-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#0B0D0C;border:2px solid var(--acc);box-shadow:0 0 16px var(--ag), 0 0 4px var(--ag);transition:box-shadow .15s}
+.ek-slider:hover::-webkit-slider-thumb{box-shadow:0 0 24px var(--acc), 0 0 8px var(--ag)}
+.ek-slider:hover::-moz-range-thumb{box-shadow:0 0 24px var(--acc), 0 0 8px var(--ag)}
+.ek-slider:focus-visible{outline:1px solid var(--ag2);outline-offset:6px}
+.ek-ticks{position:relative;height:18px;margin:10px 10px 0}
+.ek-tick{position:absolute;top:0;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink-dim);white-space:nowrap;line-height:1.35}
+.ek-tick::before{content:"";display:block;width:1px;height:4px;background:var(--ink-dim);margin:0 auto 2px;opacity:.6}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;color:var(--ink-dim);letter-spacing:.06em;margin-bottom:6px;line-height:1.35}
+.stat-value{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:500;line-height:1.1}
+.stat-value small{font-size:13px;color:var(--ink-dim);font-weight:400;margin-left:4px}
+.stat-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim);margin-top:6px;line-height:1.4}
+.ek-s1{color:var(--acc)}
+.ek-s2{color:var(--amb)}
+.knowdrop{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.knowdrop p{font-family:'Geist',sans-serif;font-size:14.5px;font-weight:400;line-height:1.65;color:var(--ink);margin:0}
+.know{border-left:3px solid var(--acc);padding:16px 18px;background:linear-gradient(90deg, var(--ag1), rgba(0,0,0,0));border-radius:0 12px 12px 0;margin:0;margin-bottom:0;padding-bottom:16px}
+.know-row{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.know-dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:ekDot 2.4s ease-in-out infinite;flex:none}
+.know-tag{font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:0.15em;color:var(--acc)}
+.know p{font-family:'Geist',sans-serif;font-size:17.4px;font-weight:400;line-height:1.55;color:var(--ink);margin:0}
+@keyframes ekDot{0%,100%{opacity:1}50%{opacity:.45}}
+.ek-wrap>*:last-child{margin-bottom:0;padding-bottom:16px}
+@media (prefers-reduced-motion: reduce){
+  .know-dot{animation:none}
+  .ek-toggles button,.ek-slider::-webkit-slider-thumb{transition:none}
+}
+</style>
+<div class="ek-wrap">
+  <h2 class="sr-only">Enzyme kinetics: Vmax and Km. A Michaelis–Menten rate curve above a row of enzyme molecules, with competitive, non-competitive and uncompetitive inhibitors and a Lineweaver–Burk view</h2>
+  <h1>An enzyme never quite hits its top speed, so you read it at <span style="color:var(--acc);text-shadow:0 0 26px var(--ag2)">half</span>.</h1>
+  <p class="ek-intro">The rate climbs with substrate, then flattens as the active sites fill up. The ceiling is Vmax, and the substrate concentration that gets the enzyme halfway there is Km. Raise the substrate concentration and watch the rate close in on Vmax without arriving, then add an inhibitor and watch which of the two numbers moves.</p>
+
+  <section class="card ek-main" aria-label="Michaelis–Menten model">
+    <div class="card-head">
+      <span class="card-label">Michaelis–Menten</span>
+      <span class="ek-live" id="ekLive">No inhibitor</span>
+    </div>
+    <p class="ek-hint">Raise [S], then add an inhibitor. Watch Vmax and Km.</p>
+    <div class="canvas-wrap" id="ekWrap">
+      <canvas id="ekCanvas" role="img" aria-label="Graph of reaction rate against substrate concentration, with the Vmax ceiling, the half-Vmax line and Km marked, above a row of twelve enzyme molecules showing which are busy, inhibited or free"></canvas>
+      <div class="ek-ovl" id="ekOvl" aria-live="polite">[S] = 5.0 <span class="u">mM</span> &rarr; <span class="u">v</span> = 50 <span class="u">µmol/min</span> (50% of <span class="u">Vmax</span>)</div>
+    </div>
+
+    <div class="ek-qbox">
+    <div class="ek-qlabel" id="ekTypeQ">Inhibitor type</div>
+    <div class="ek-toggles" role="group" aria-labelledby="ekTypeQ" id="ekType">
+      <button type="button" data-type="comp" aria-pressed="true">Competitive</button>
+      <button type="button" data-type="non" aria-pressed="false">Non-competitive</button>
+      <button type="button" data-type="unc" aria-pressed="false">Uncompetitive</button>
+    </div>
+    </div>
+    <div class="ek-qbox">
+    <div class="ek-qlabel" id="ekPlotQ">Plot</div>
+    <div class="ek-toggles" role="group" aria-labelledby="ekPlotQ" id="ekPlot">
+      <button type="button" data-plot="mm" aria-pressed="true">Rate vs [S]</button>
+      <button type="button" data-plot="lb" aria-pressed="false">Lineweaver–Burk</button>
+    </div>
+    </div>
+
+    <div class="ek-ctl">
+      <div class="ek-row"><span>Substrate, [S]</span><b id="ekSV">5.0 mM</b></div>
+      <input type="range" class="ek-slider" id="ekS" aria-label="Substrate concentration in millimolar" min="2" max="50" step="0.5" value="5">
+      <div class="ek-ticks" id="ekSTicks" aria-hidden="true"></div>
+    </div>
+    <div class="ek-ctl">
+      <div class="ek-row"><span>Inhibitor dose</span><b id="ekIV">0 × Ki</b></div>
+      <input type="range" class="ek-slider" id="ekI" aria-label="Inhibitor dose as a multiple of Ki" min="0" max="3" step="0.1" value="0">
+      <div class="ek-ticks" id="ekITicks" aria-hidden="true"></div>
+    </div>
+
+    <div class="stat-row">
+      <div><div class="stat-label">Apparent <span class="u">Km</span></div><div class="stat-value ek-s1" id="ekKm">5.0<small>mM</small></div><div class="stat-sub" id="ekKm0">no inhibitor: 5.0 mM</div></div>
+      <div><div class="stat-label">Apparent <span class="u">Vmax</span></div><div class="stat-value ek-s2" id="ekVm">100<small>µmol/min</small></div><div class="stat-sub" id="ekVm0">no inhibitor: 100</div></div>
+    </div>
+  </section>
+
+  <section class="card ek-sec" aria-label="Reading Km and Vmax">
+    <div class="ek-toggles" role="group" aria-label="What this switches" id="ekDrop">
+      <button type="button" data-k="km" aria-pressed="true">Km and affinity</button>
+      <button type="button" data-k="lb" aria-pressed="false">Reciprocal plot</button>
+    </div>
+    <div class="knowdrop"><p id="ekDropText">Km is a concentration, not a speed: it is the substrate concentration at which half the active sites are busy, so the rate is half of Vmax. A low Km means the enzyme reaches half speed at very little substrate, so it binds its substrate tightly: hexokinase in muscle (Km for glucose below 0.1 mM) runs near flat out at normal blood glucose, while glucokinase in the liver (half-saturated near 8 mM) keeps speeding up as glucose rises after a meal. Vmax is a different kind of number: it equals the turnover number kcat times the total amount of enzyme. Double the enzyme and Vmax doubles while Km stays exactly where it was, so a passage that adds enzyme moves the plateau, never the halfway point.</p></div>
+  </section>
+
+  <aside class="know" aria-label="Know this">
+    <div class="know-row"><span class="know-dot" aria-hidden="true"></span><span class="know-tag">Know This</span></div>
+    <p>Km is the substrate concentration at <span style="color:var(--acc)">half Vmax</span>: a <span style="color:var(--acc)">competitive inhibitor</span> raises Km and leaves Vmax alone, while a <span style="color:var(--acc)">non-competitive inhibitor</span> lowers Vmax and leaves Km alone.</p>
+  </aside>
+</div>
+<script>
+(function(){
+  const root = document.documentElement;
+  const CSS = getComputedStyle(root);
+  const ACC = CSS.getPropertyValue("--acc").trim();
+  const RGB = CSS.getPropertyValue("--acc-rgb").trim();
+  const AMB = CSS.getPropertyValue("--amb").trim();
+  const INK = CSS.getPropertyValue("--ink").trim();
+  const DIM = CSS.getPropertyValue("--ink-dim").trim();
+  const LINE = CSS.getPropertyValue("--line").trim();
+  const accA = a => "rgba(" + RGB + "," + a + ")";
+
+  const wrap = document.getElementById("ekWrap");
+  const canvas = document.getElementById("ekCanvas");
+  const ctx = canvas.getContext("2d");
+  const ovl = document.getElementById("ekOvl");
+  const sIn = document.getElementById("ekS"), iIn = document.getElementById("ekI");
+  const sV = document.getElementById("ekSV"), iV = document.getElementById("ekIV");
+  const live = document.getElementById("ekLive");
+  const kmEl = document.getElementById("ekKm"), vmEl = document.getElementById("ekVm");
+  const km0El = document.getElementById("ekKm0"), vm0El = document.getElementById("ekVm0");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const buf = document.createElement("canvas"); const bctx = buf.getContext("2d");
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MONO = "\"JetBrains Mono\", ui-monospace, monospace";
+
+  const K0 = 5, V0 = 100, N = 12, SMAX = 50, VTOP = 120;
+  const NAMES = { comp: "Competitive", non: "Non-competitive", unc: "Uncompetitive" };
+  const tgt = { S: 5, dose: 0, type: "comp", plot: "mm" };
+
+  function apparent(type, dose){
+    const a = 1 + dose;
+    if (type === "comp") return { Km: K0 * a, Vm: V0 };
+    if (type === "non") return { Km: K0, Vm: V0 / a };
+    return { Km: K0 / a, Vm: V0 / a };
+  }
+  const p0 = apparent(tgt.type, tgt.dose);
+  const disp = { S: tgt.S, dose: tgt.dose, Km: p0.Km, Vm: p0.Vm, fade: 1 };
+  let from = Object.assign({}, disp), to = Object.assign({}, disp), prog = 1, raf = 0, last = 0;
+
+  /* fractions of the enzyme pool: free E, EI, ES (working), ESI (stuck) */
+  function pool(S, dose, type){
+    const s = S / K0;
+    const iC = (type === "comp" || type === "non") ? dose : 0;
+    const iU = (type === "non" || type === "unc") ? dose : 0;
+    const D = 1 + iC + s * (1 + iU);
+    return { E: 1 / D, EI: iC / D, ES: s / D, ESI: s * iU / D };
+  }
+  function counts(f){
+    const keys = ["ES", "EI", "ESI", "E"];
+    const raw = keys.map(k => f[k] * N), base = raw.map(Math.floor);
+    let left = N - base.reduce((a, b) => a + b, 0);
+    const order = raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]);
+    for (let j = 0; j < order.length && left > 0; j++, left--) base[order[j][1]]++;
+    const out = {}; keys.forEach((k, i) => out[k] = base[i]); return out;
+  }
+
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    buf.width = canvas.width; buf.height = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function text(s, x, y, col, align, size, alpha){
+    ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.fillStyle = col; ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+    ctx.font = (size || 11) + "px " + MONO; ctx.fillText(s, x, y); ctx.restore();
+  }
+  function dashLine(x1, y1, x2, y2, col, alpha, width, dash){
+    ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = width || 1;
+    ctx.setLineDash(dash || [5, 5]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  }
+  function glowDot(x, y, r){
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4.5);
+    g.addColorStop(0, accA(0.55)); g.addColorStop(0.4, accA(0.18)); g.addColorStop(1, accA(0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, Math.PI * 2); ctx.fill();
+  }
+  function diamond(x, y, r){
+    ctx.save(); ctx.fillStyle = AMB; ctx.strokeStyle = AMB; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function enzyme(x, y, R, kind, type){
+    const inhib = kind === "EI" || kind === "ESI";
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(x + R * 0.12, y); ctx.arc(x, y, R, 0.55, Math.PI * 2 - 0.55); ctx.closePath();
+    if (kind === "ES"){
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.shadowColor = ACC; ctx.shadowBlur = 12;
+      ctx.fillStyle = accA(0.85); ctx.fill(); ctx.restore();
+    } else if (inhib){
+      ctx.fillStyle = accA(0.12); ctx.fill(); ctx.strokeStyle = accA(0.35); ctx.lineWidth = 1.2; ctx.stroke();
+    } else {
+      ctx.fillStyle = accA(0.16); ctx.fill(); ctx.strokeStyle = ACC; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    ctx.restore();
+    if (kind === "ES" || kind === "ESI"){
+      ctx.save(); ctx.globalAlpha = kind === "ESI" ? 0.55 : 1; ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(x + R * 0.62, y, R * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    if (kind === "EI" && type === "comp") diamond(x + R * 0.62, y, R * 0.34);
+    else if (inhib) diamond(x - R * 0.3, y - R * 0.98, R * 0.3);
+  }
+
+  function layout(w, h){
+    let reserve = 0;
+    if (ovl.parentElement === wrap && getComputedStyle(ovl).position === "absolute") reserve = ovl.offsetHeight;
+    const top = Math.max(8, h * 0.045);
+    const slot = (w - 28) / N;
+    const R = Math.max(7, Math.min(slot * 0.3, h * 0.05, 15));
+    const capY = top + 7;
+    const eY = capY + 12 + R;
+    const L = 52, Rx = w - 16;
+    const T = eY + R + 20;
+    const B = Math.max(T + 80, h - reserve - 40);
+    return { top, slot, R, capY, eY, L, Rx, T, B, reserve };
+  }
+
+  function drawStrip(G){
+    const f = pool(disp.S, disp.dose, tgt.type), c = counts(f);
+    const inh = c.EI + c.ESI;
+    let cap = "Enzymes now: " + c.ES + " busy";
+    if (disp.dose > 0.001 || inh) cap += " · " + inh + " inhibited";
+    cap += " · " + c.E + " free";
+    text(cap, 14, G.capY, DIM, "left", 11);
+    const kinds = [];
+    ["ES", "EI", "ESI", "E"].forEach(k => { for (let i = 0; i < c[k]; i++) kinds.push(k); });
+    for (let i = 0; i < N; i++){
+      const x = 14 + G.slot * (i + 0.5);
+      enzyme(x, G.eY, G.R, kinds[i], tgt.type);
+    }
+  }
+
+  function grid(G, xs, ys, X, Y){
+    ctx.save(); ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.globalAlpha = 0.9;
+    xs.forEach(v => { ctx.beginPath(); ctx.moveTo(X(v), G.T); ctx.lineTo(X(v), G.B); ctx.stroke(); });
+    ys.forEach(v => { ctx.beginPath(); ctx.moveTo(G.L, Y(v)); ctx.lineTo(G.Rx, Y(v)); ctx.stroke(); });
+    ctx.restore();
+  }
+  function axisTitles(G, h, xt, yt){
+    text(xt, (G.L + G.Rx) / 2, G.B + 30, DIM, "center", 11);
+    ctx.save(); ctx.translate(13, (G.T + G.B) / 2); ctx.rotate(-Math.PI / 2);
+    text(yt, 0, 0, DIM, "center", 11); ctx.restore();
+  }
+
+  function drawMM(G){
+    const X = s => G.L + (s / SMAX) * (G.Rx - G.L);
+    const Y = v => G.B - (v / VTOP) * (G.B - G.T);
+    grid(G, [10, 20, 30, 40, 50], [25, 50, 75, 100], X, Y);
+    ctx.save(); ctx.strokeStyle = INK; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(G.L, G.T - 4); ctx.lineTo(G.L, G.B); ctx.lineTo(G.Rx, G.B); ctx.stroke(); ctx.restore();
+    [0, 10, 20, 30, 40, 50].forEach(v => text(String(v), X(v), G.B + 12, DIM, "center", 11));
+    [0, 25, 50, 75, 100].forEach(v => text(String(v), G.L - 6, Y(v), DIM, "right", 11));
+    axisTitles(G, 0, "Substrate concentration, [S] (mM)", "Rate, v (µmol/min)");
+
+    const Km = disp.Km, Vm = disp.Vm;
+    const ghost = Math.min(1, disp.dose / 0.15);
+    if (ghost > 0.01){
+      ctx.save(); ctx.globalAlpha = 0.75 * ghost; ctx.strokeStyle = DIM; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++){ const s = SMAX * i / 120, v = V0 * s / (K0 + s); i ? ctx.lineTo(X(s), Y(v)) : ctx.moveTo(X(s), Y(v)); }
+      ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = ghost; ctx.fillStyle = DIM;
+      ctx.beginPath(); ctx.moveTo(X(K0), G.B - 1); ctx.lineTo(X(K0) - 4, G.B - 8); ctx.lineTo(X(K0) + 4, G.B - 8); ctx.closePath(); ctx.fill(); ctx.restore();
+      text("dashed: no inhibitor", G.Rx - 4, G.T + 8, DIM, "right", 11, ghost);
+    }
+    /* Vmax ceiling and the half-way line */
+    dashLine(G.L, Y(Vm), G.Rx, Y(Vm), AMB, 0.9, 1.3, [7, 5]);
+    text("Vmax " + Vm.toFixed(0), G.Rx - 4, Y(Vm) - 9, AMB, "right", 11);
+    dashLine(G.L, Y(Vm / 2), X(Km), Y(Vm / 2), ACC, 0.8, 1.2, [4, 4]);
+    dashLine(X(Km), Y(Vm / 2), X(Km), G.B, ACC, 0.8, 1.2, [4, 4]);
+    text("½ Vmax", G.L + 6, Y(Vm / 2) - 9, ACC, "left", 11, 0.9);
+    text("Km " + Km.toFixed(1), X(Km) + 6, G.B - 9, ACC, "left", 11);
+    /* the curve */
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const [wd, a] of [[7, 0.12], [2.6, 1]]){
+      ctx.strokeStyle = a < 1 ? accA(a) : ACC; ctx.lineWidth = wd; ctx.lineJoin = "round"; ctx.beginPath();
+      for (let i = 0; i <= 160; i++){ const s = SMAX * i / 160, v = Vm * s / (Km + s); i ? ctx.lineTo(X(s), Y(v)) : ctx.moveTo(X(s), Y(v)); }
+      ctx.stroke();
+    }
+    ctx.restore();
+    /* where the enzyme is now */
+    const S = disp.S, v = Vm * S / (Km + S);
+    dashLine(X(S), G.B, X(S), Y(v), INK, 0.35, 1, [2, 4]);
+    dashLine(G.L, Y(v), X(S), Y(v), INK, 0.35, 1, [2, 4]);
+    glowDot(X(S), Y(v), 5);
+  }
+
+  function drawLB(G){
+    const XMIN = -0.9, XMAX = 0.55, YMAX = 0.165;
+    const X = x => G.L + (x - XMIN) / (XMAX - XMIN) * (G.Rx - G.L);
+    const Y = y => G.B - (y / YMAX) * (G.B - G.T);
+    grid(G, [-0.8, -0.6, -0.4, -0.2, 0.2, 0.4], [0.05, 0.1, 0.15], X, Y);
+    ctx.save(); ctx.strokeStyle = INK; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(G.L, G.B); ctx.lineTo(G.Rx, G.B); ctx.moveTo(X(0), G.B); ctx.lineTo(X(0), G.T - 4); ctx.stroke(); ctx.restore();
+    [-0.8, -0.6, -0.4, -0.2, 0, 0.2, 0.4].forEach(v => text(v === 0 ? "0" : v.toFixed(1).replace("-", "−"), X(v), G.B + 12, DIM, "center", 11));
+    [0.05, 0.1, 0.15].forEach(v => text(v.toFixed(2), X(0) - 6, Y(v), DIM, "right", 11));
+    axisTitles(G, 0, "1/[S] (per mM)", "1/v (min per µmol)");
+
+    const line = (Km, Vm, x) => (Km / Vm) * x + 1 / Vm;
+    const ghost = Math.min(1, disp.dose / 0.15);
+    if (ghost > 0.01){
+      ctx.save(); ctx.globalAlpha = 0.75 * ghost; ctx.strokeStyle = DIM; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(X(-1 / K0), Y(0)); ctx.lineTo(X(0.5), Y(line(K0, V0, 0.5))); ctx.stroke(); ctx.restore();
+      dashLine(G.L + 6, G.T + 42, G.L + 18, G.T + 42, DIM, ghost, 1.6, [4, 3]);
+      text("no inhibitor", G.L + 22, G.T + 42, DIM, "left", 11, ghost);
+    }
+    const Km = disp.Km, Vm = disp.Vm, xi = -1 / Km, xd = 1 / SMAX;
+    /* extrapolated part (beyond the data) dashed, measured range solid */
+    dashLine(X(xi), Y(0), X(xd), Y(line(Km, Vm, xd)), ACC, 0.9, 1.6, [5, 4]);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const [wd, a] of [[7, 0.12], [2.6, 1]]){
+      ctx.strokeStyle = a < 1 ? accA(a) : ACC; ctx.lineWidth = wd; ctx.lineCap = "round"; ctx.beginPath();
+      ctx.moveTo(X(xd), Y(line(Km, Vm, xd))); ctx.lineTo(X(0.5), Y(line(Km, Vm, 0.5))); ctx.stroke();
+    }
+    ctx.restore();
+    [2, 4, 10, 25].forEach(s => {
+      const x = 1 / s; ctx.save(); ctx.strokeStyle = INK; ctx.globalAlpha = 0.8; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(X(x), Y(line(Km, Vm, x)), 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    });
+    /* the two intercepts */
+    ctx.fillStyle = AMB; ctx.beginPath(); ctx.arc(X(0), Y(1 / Vm), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(X(xi), Y(0), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = AMB; ctx.beginPath(); ctx.arc(G.L + 12, G.T + 8, 4, 0, Math.PI * 2); ctx.fill();
+    text("1/Vmax (y-intercept)", G.L + 22, G.T + 8, AMB, "left", 11);
+    ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(G.L + 12, G.T + 25, 4, 0, Math.PI * 2); ctx.fill();
+    text("−1/Km (x-intercept)", G.L + 22, G.T + 25, ACC, "left", 11);
+    /* where the enzyme is now */
+    const S = disp.S, xs = 1 / S, ys = line(Km, Vm, xs);
+    dashLine(X(xs), G.B, X(xs), Y(ys), INK, 0.35, 1, [2, 4]);
+    glowDot(X(xs), Y(ys), 5);
+  }
+
+  function draw(){
+    const w = canvas.width / dpr, h = canvas.height / dpr;
+    if (!w || !h) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const G = layout(w, h);
+    drawStrip(G);
+    ctx.save(); ctx.globalAlpha = disp.fade;
+    if (tgt.plot === "mm") drawMM(G); else drawLB(G);
+    ctx.restore();
+    /* bloom */
+    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, buf.width, buf.height);
+    if (canvas.width && canvas.height) bctx.drawImage(canvas, 0, 0);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.38; ctx.filter = "blur(7px)";
+    (buf.width&&buf.height)&&ctx.drawImage(buf, 0, 0, w, h); ctx.restore();
+    /* vignette */
+    const cx = w / 2, cy = h / 2;
+    const vig = ctx.createRadialGradient(cx, cy, h * 0.28, cx, cy, w * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.52)");
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
+  }
+
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  function step(now){
+    const dt = Math.min(now - last, 50); last = now;
+    prog = Math.min(1, prog + dt / 420);
+    const e = ease(prog);
+    ["S", "dose", "Km", "Vm", "fade"].forEach(k => { disp[k] = from[k] + (to[k] - from[k]) * e; });
+    draw();
+    if (prog < 1) raf = requestAnimationFrame(step); else raf = 0;
+  }
+  function animate(fadeIn){
+    const p = apparent(tgt.type, tgt.dose);
+    from = Object.assign({}, disp);
+    if (fadeIn) from.fade = 0.15;
+    to = { S: tgt.S, dose: tgt.dose, Km: p.Km, Vm: p.Vm, fade: 1 };
+    if (reduce){ Object.assign(disp, to); draw(); return; }
+    prog = 0; last = performance.now();
+    if (!raf) raf = requestAnimationFrame(step);
+  }
+
+  const f1 = (x, d) => x.toFixed(d);
+  function readouts(){
+    const p = apparent(tgt.type, tgt.dose), S = tgt.S;
+    const v = p.Vm * S / (p.Km + S);
+    sV.textContent = f1(S, 1) + " mM";
+    iV.textContent = (tgt.dose === 0 ? "0" : f1(tgt.dose, 1)) + " × Ki";
+    live.innerHTML = tgt.dose === 0 ? "No inhibitor" : NAMES[tgt.type] + " · " + f1(tgt.dose, 1) + " × <span class=\"u\">Ki</span>";
+    kmEl.innerHTML = f1(p.Km, p.Km < 2 ? 2 : 1) + "<small>mM</small>";
+    vmEl.innerHTML = f1(p.Vm, 0) + "<small>µmol/min</small>";
+    km0El.textContent = tgt.dose === 0 ? "no inhibitor: same" : "no inhibitor: " + f1(K0, 1) + " mM";
+    vm0El.textContent = tgt.dose === 0 ? "no inhibitor: same" : "no inhibitor: " + V0;
+    const u = s => "<span class=\"u\">" + s + "</span>";
+    if (tgt.plot === "mm"){
+      ovl.innerHTML = "[S] = " + f1(S, 1) + " " + u("mM") + " &rarr; " + u("v") + " = " + f1(v, 0) + " " + u("µmol/min") + " (" + f1(100 * v / p.Vm, 0) + "% of " + u("Vmax") + ")";
+    } else {
+      ovl.innerHTML = "1/" + u("Vmax") + " = " + f1(1 / p.Vm, 3) + " · −1/" + u("Km") + " = −" + f1(1 / p.Km, 2) + " " + u("per mM");
+    }
+    [[sIn, 2, 50], [iIn, 0, 3]].forEach(([el, mn, mx]) => el.style.setProperty("--fill", ((parseFloat(el.value) - mn) / (mx - mn) * 100) + "%"));
+  }
+
+  function ticks(el, mn, mx, vals, fmt){
+    el.innerHTML = "";
+    vals.forEach(v => { const t = document.createElement("span"); t.className = "ek-tick"; t.style.left = ((v - mn) / (mx - mn) * 100) + "%"; t.textContent = fmt(v); el.appendChild(t); });
+  }
+  ticks(document.getElementById("ekSTicks"), 2, 50, [2, 10, 20, 30, 40, 50], v => v === 50 ? "50 mM" : String(v));
+  ticks(document.getElementById("ekITicks"), 0, 3, [0, 1, 2, 3], v => v + "×");
+
+  sIn.addEventListener("input", () => { tgt.S = parseFloat(sIn.value); readouts(); animate(false); });
+  iIn.addEventListener("input", () => { tgt.dose = Math.round(parseFloat(iIn.value) * 10) / 10; readouts(); animate(false); });
+
+  function group(id, attr, fn){
+    const g = document.getElementById(id), bs = Array.from(g.querySelectorAll("button"));
+    bs.forEach(b => b.addEventListener("click", () => {
+      bs.forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      fn(b.getAttribute(attr));
+    }));
+  }
+  group("ekType", "data-type", t => { tgt.type = t; readouts(); animate(false); });
+  group("ekPlot", "data-plot", p => { if (p === tgt.plot) return; tgt.plot = p; readouts(); animate(true); });
+
+  const DROP = {
+    km: "Km is a concentration, not a speed: it is the substrate concentration at which half the active sites are busy, so the rate is half of Vmax. A low Km means the enzyme reaches half speed at very little substrate, so it binds its substrate tightly: hexokinase in muscle (Km for glucose below 0.1 mM) runs near flat out at normal blood glucose, while glucokinase in the liver (half-saturated near 8 mM) keeps speeding up as glucose rises after a meal. Vmax is a different kind of number: it equals the turnover number kcat times the total amount of enzyme. Double the enzyme and Vmax doubles while Km stays exactly where it was, so a passage that adds enzyme moves the plateau, never the halfway point.",
+    lb: "The curve only creeps towards Vmax, so Vmax is hard to read off a rate plot. Take the reciprocal of both sides and the curve becomes a straight line, the Lineweaver–Burk plot: 1/v = (Km/Vmax) × 1/[S] + 1/Vmax. The line crosses the y-axis at 1/Vmax, crosses the x-axis at −1/Km, and its slope is Km/Vmax. A competitive inhibitor pivots the line about a fixed y-intercept (the lines meet on the y-axis), a non-competitive inhibitor pivots it about a fixed x-intercept (they meet on the x-axis), and an uncompetitive inhibitor lifts it as a parallel line. Read it upside down: a higher y-intercept means a lower Vmax, and an x-intercept closer to zero means a larger Km."
+  };
+  const dropText = document.getElementById("ekDropText");
+  group("ekDrop", "data-k", k => { dropText.textContent = DROP[k]; });
+
+  readouts();
+  window.addEventListener("resize", resize);
+  if (window.ResizeObserver){ try { new ResizeObserver(() => resize()).observe(wrap); } catch (e) {} }
+  resize();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
+})();
+</script>
+<script>/* kwFit: the widget tells the page how tall it is, so the frame fits it (F14: never a viewport min-height inside a frame) */
+(function(){function h(){return Math.ceil(document.documentElement.scrollHeight);}function send(){try{parent.postMessage({kwH:h(),kwId:'g-enzyme-kinetics-vmax-and-km'},'*');}catch(e){}}
+if(window.ResizeObserver){new ResizeObserver(send).observe(document.body);}window.addEventListener('load',send);setTimeout(send,600);setTimeout(send,2000);})();</script></body></html>

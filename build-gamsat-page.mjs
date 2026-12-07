@@ -159,7 +159,9 @@ const vid = STEMLORD.video
 /* ══ /gamsat-free (Cat, 22 Nov 2026): eleven Section 3 models, free, no login ══════════════════════════════════
    Why: the GAMSAT pass has no free week, so this is the try-before-you-pay. Cat's split: three each for biology,
    chemistry and physics, two for the maths. They are the eleven she filmed for the Facebook groups (17 Nov), so a
-   person who saw a clip can be sent the same model: /gamsat-free?k=<key>. hook = the clip's caption hook; tip = the
+   person who saw a clip can be sent the same model: /gamsat-free?k=<key>. FOUR EACH (Cat, 7 Dec 2026): five more, so
+   biology, chemistry, physics and the maths have four apiece (sixteen): enzymes, chirality (R/S, the organic showcase),
+   eye, variation, prefixes. These five have no clip yet; their hooks are the widget's own headline or Cat's (chirality). hook = the clip's caption hook; tip = the
    GOATED knowhow line, rewritten without the leading "Stimuli" the way the /gamsat pills are (13 Nov).
    A flat file, not gamsat/free: a gamsat/ folder would make the static server redirect /gamsat to /gamsat/.
    ONE PAGE PER MODEL (3 Dec 2026, the 22 Nov handover's "later"): each model also gets its own indexable page,
@@ -182,6 +184,10 @@ const FREE = [
       desc: 'Change the potassium outside a neuron, switch the pump off, and watch the −70 mV resting potential move.',
       hook: 'Every neuron sits at about −70 mV. Mostly it’s potassium’s doing.',
       tip: 'Changed K⁺ or Na⁺ data, and a question about which way the voltage moves. The trap: crediting the pump, not the K⁺ leak, with the −70 mV.' },
+    { k: 'enzymes', id: 'cpt_70480b13', name: 'Enzyme kinetics: Vmax and Km',
+      desc: 'Raise the substrate and watch the rate close in on Vmax, then add an inhibitor and see which number moves.',
+      hook: 'An enzyme never quite hits top speed, so you read it at half.',
+      tip: 'An inhibited curve laid over the control, and a question about which inhibitor it is. The trap: reading a slower rise as a lower Vmax.' },
   ] },
   { s: 'Chemistry', items: [
     { k: 'gases',       id: 'cpt_5661c185', name: 'Partial pressures in a gas mixture',
@@ -196,6 +202,10 @@ const FREE = [
       desc: 'Pick the substrate, the nucleophile and the solvent, then run the reaction and watch it go SN1 or SN2.',
       hook: 'One attacks from behind. The other waits.',
       tip: 'Rate data or a product’s R/S label. The trap: assuming inversion must flip R to S, when the priority order can keep the letter.' },
+    { k: 'chirality', id: 'cpt_c3914527', name: 'Chirality and R/S naming',
+      desc: 'Turn a molecule all the way round and its R or S label holds. Swap two groups and it flips.',
+      hook: 'Spin it all you like. Swap two groups and it’s a different drug.',
+      tip: 'A drug or a sugar drawn with wedges, and a question about which enantiomer acts. The trap: reading R/S with the H on the wedge and not reversing the answer.' },
   ] },
   { s: 'Physics', items: [
     { k: 'ohm',      id: 'cpt_72b311a0', name: 'Ohm’s law and resistance',
@@ -210,6 +220,10 @@ const FREE = [
       desc: 'Narrow a vessel, thicken the blood or change the pressure, and watch the flow fall with the radius to the fourth power.',
       hook: 'Halve the radius and the flow drops to a sixteenth.',
       tip: 'A narrowed artery or a stenosis table. The trap: scaling flow with r or r², not r⁴, so a 10% narrowing looks trivial.' },
+    { k: 'eye', id: 'cpt_3dae812e', name: 'How the eye focuses, and glasses',
+      desc: 'Bring an object from 10 m to 10 cm and watch the lens fatten to keep it sharp, then age the lens or add glasses.',
+      hook: 'Most of the focusing happens before light even reaches the lens.',
+      tip: 'Near and far points, and a lens power in dioptres. The trap: adding focal lengths instead of powers, or dropping the sign.' },
   ] },
   { s: 'Maths', items: [
     { k: 'estimating', id: 'cpt_6e2c57ea', name: 'Estimating to check your answer',
@@ -220,6 +234,14 @@ const FREE = [
       desc: 'Slide one value along a normal ruler and a log ruler at once, and see why every ×10 step is the same length.',
       hook: 'On a normal ruler, a millimetre and a kilometre are both stuck at zero.',
       tip: 'pH, decibels or populations on a log axis. The trap: reading equal steps as equal amounts, when each step multiplies by ten.' },
+    { k: 'variation', id: 'cpt_4d521d88', name: 'Direct and inverse variation',
+      desc: 'Pick y = kx, kx², k/x or k/x², double x and watch what happens to y. One known pair is enough to find k.',
+      hook: 'Double x and y can quadruple, or quarter.',
+      tip: 'A law given in words, and one variable doubled. The trap: halving for an inverse square (it quarters), or letting k change the factor.' },
+    { k: 'prefixes', id: 'cpt_e7ff3d1b', name: 'Scientific notation and metric prefixes',
+      desc: 'Slide a number from nano to tera and watch the decimal point hop while the digits stay put.',
+      hook: 'The digits never move. Only the decimal point travels.',
+      tip: 'Doses and distances in mixed prefixes. The trap: mixing m and M, or moving the point the wrong way for a negative power.' },
   ] },
 ];
 const F = {}, FORDER = [];
@@ -233,7 +255,7 @@ for (const g of FREE) for (const it of g.items) {
   FORDER.push(it.k);
 }
 const NFREE = FORDER.length, FMORE = shelf - NFREE;
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
 const NW = WORDS[NFREE] || String(NFREE), NWC = NW[0].toUpperCase() + NW.slice(1);
 /* shared by gamsat.html and gamsat-free.html (22 Nov 2026): the styles, the nav and the footer */
 const CSS = `html,body{margin:0;padding:0;background:#070708}
@@ -737,7 +759,7 @@ ${NAV}
       <span class="l1">No login, no email, nothing to sign up for.</span>
       <span class="l2">${NWC} Section 3 models.<br><span class="brat">Free.</span></span>
     </h1>
-    <p class="lede">Three each for biology, chemistry and physics, and two for the maths. Pick one, change something and watch what happens.<br><b>These are the exact models you get in the app.</b></p>
+    <p class="lede">Four each for biology, chemistry, physics and the maths. Pick one, change something and watch what happens.<br><b>These are the exact models you get in the app.</b></p>
   </div>
 </section>
 
@@ -786,7 +808,7 @@ ${FOOT}</div>
   document.querySelectorAll('a[data-claim]').forEach(function(a){ a.href = ${JSON.stringify(SIGNUP)}; });
   document.querySelectorAll('[data-g]').forEach(function(a){ a.addEventListener('click', function(){ track('gamsat_cta', {where: a.getAttribute('data-g'), page: 'free'}); }); });
 
-  /* ── the eleven: pick one, it goes on the stage ── */
+  /* ── the free models: pick one, it goes on the stage ── */
   var cur = ORDER[0], f = document.getElementById('ksFrame');
   function pick(k, scroll, via){
     if (!F[k]) return;
@@ -823,7 +845,7 @@ out.push(['gamsat-free.html', free]);
 
 /* ══ /gamsat-free-<k> (3 Dec 2026): one indexable page per free model ═════════════════════════════════════════════
    Same head, nav, offer and footer as /gamsat-free; one model, no picker. "next model" is a real link to the next page
-   (in the hub's order, wrapping), so search can walk all eleven; "all <n> free models" goes back to the hub.
+   (in the hub's order, wrapping), so search can walk them all; "all <n> free models" goes back to the hub.
    Umami keeps its shapes: gamsat_free_view {k} on load, gamsat_scape {k, via: 'next', page: 'free'} on "next model",
    gamsat_cta {where, page: 'free'} on every data-g link. Umami's own URL tells a model page from the hub. */
 const MODEL_TITLE = n => `${n}, as a model you can move`;

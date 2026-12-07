@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Scientific notation and metric prefixes — live knowscape</title><style id="kwMobFix">body{padding-bottom:30px!important;margin-bottom:0!important}hr{display:none!important}.kw-foot{display:none!important}
+@media (max-width:480px){*{min-width:0;overflow-wrap:anywhere}div{flex-wrap:wrap}canvas,svg,img,video{max-width:100%!important;height:auto!important}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;max-width:100%}}
+body>*:last-child{margin-bottom:0!important;padding-bottom:0!important}html,body,body>*{min-height:0!important}
+@media (max-width:640px){h1{font-size:clamp(16px,4.5vw,25px)!important;font-weight:800!important;line-height:1.15!important}}</style></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#0B0D0C;--bg2:#12160F;--acc:#2FA94E;--acc-rgb:47, 169, 78;
+  --ag:rgba(var(--acc-rgb),.7);--ag1:rgba(var(--acc-rgb),.12);--ag2:rgba(var(--acc-rgb),.45);
+  --amb:#FAC775;--ink:#EDEDE8;--ink-dim:#8C9389;--line:#262B26;
+}
+body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#11160F 0%,#0B0D0C 55%);font-family:'Geist',sans-serif;min-height:100vh;padding:40px 16px 0;box-sizing:border-box;color:var(--ink)}
+.sn-wrap{max-width:720px;margin:0 auto}
+.sn-wrap *{box-sizing:border-box}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sn-h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-height:1.05;margin:0 0 14px}
+.sn-intro{font-size:15.5px;color:var(--ink-dim);max-width:58ch;line-height:1.55;margin:0 0 26px}
+.sn-card{background:linear-gradient(180deg,#12160F,#0d100b);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 var(--ag1);margin-bottom:22px}
+.sn-card.sec{border-radius:14px}
+.sn-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sn-label{font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;color:#fff}
+.sn-live{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;color:var(--acc)}
+.sn-hint{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim);margin:6px 0 12px}
+.sn-cw{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px var(--ag1)}
+.sn-cw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sn-over{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:9px 16px;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--acc);text-align:center;line-height:1.3}
+.sn-over sup,.sn-stat sup,.sn-drop sup{font-size:.68em;line-height:0}
+.sn-ctl{margin-top:16px}
+.sn-sl-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sn-sl-lab{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;color:var(--ink-dim);letter-spacing:.04em}
+.sn-sl-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--acc)}
+.sn-slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;margin:12px 0 8px;background:linear-gradient(90deg,var(--acc) var(--fill,0%),#23291f var(--fill,0%));outline:none}
+.sn-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:#0B0D0C;border:2px solid var(--acc);box-shadow:0 0 16px var(--ag),0 0 4px var(--ag);transition:box-shadow .15s;cursor:pointer}
+.sn-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#0B0D0C;border:2px solid var(--acc);box-shadow:0 0 16px var(--ag),0 0 4px var(--ag);transition:box-shadow .15s;cursor:pointer}
+.sn-slider:hover::-webkit-slider-thumb{box-shadow:0 0 24px var(--acc),0 0 8px var(--ag)}
+.sn-slider:hover::-moz-range-thumb{box-shadow:0 0 24px var(--acc),0 0 8px var(--ag)}
+.sn-ticks{position:relative;height:14px;margin:0 10px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink-dim)}
+.sn-ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.sn-ticks2{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink-dim);padding:0 6px}
+.sn-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.sn-stat-l{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:4px}
+.sn-stat{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+.sn-stat.a{color:var(--acc)}.sn-stat.b{color:var(--amb)}
+.sn-tg{display:flex;gap:10px}
+.sn-btn{flex:1;font-family:'JetBrains Mono',monospace;font-size:14.5px;padding:12px;border-radius:11px;background:#12160F;border:1px solid var(--line);color:var(--ink-dim);cursor:pointer;transition:all .2s}
+.sn-btn.on{background:rgba(var(--acc-rgb),.1);border:1px solid var(--acc);color:var(--acc);box-shadow:0 0 22px rgba(var(--acc-rgb),.18)}
+.sn-drop{border-top:1px solid var(--line);padding-top:16px;margin-top:16px;font-size:14.5px;line-height:1.65;color:var(--ink);margin-bottom:0}
+.sn-know{border-left:3px solid var(--acc);padding:16px 18px;background:linear-gradient(90deg,var(--ag1),rgba(0,0,0,0));border-radius:0 12px 12px 0;margin-bottom:0}
+.sn-ktag{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.sn-kdot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:snk 2.4s ease-in-out infinite}
+.sn-ktxt{font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:0.15em;color:var(--acc)}
+.sn-kbody{font-size:17.4px;line-height:1.55;color:var(--ink);margin:0}
+@keyframes snk{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.sn-kdot{animation:none}.sn-btn{transition:none}}
+@media (max-width:480px){.sn-full{display:none}.sn-stat{font-size:19px}.sn-over{font-size:12.5px;padding:8px 10px}}
+</style>
+<div class="sn-wrap">
+  <h2 class="sr-only">Interactive powers-of-ten ruler from nano to tera, showing the decimal point moving as a measured length is written in scientific notation and with a metric prefix</h2>
+  <h1 class="sn-h1">The digits never move. Only the decimal point <span style="color:var(--acc);text-shadow:0 0 26px var(--ag2)">travels</span></h1>
+  <p class="sn-intro">A length of 4.83 nanometres and 4.83 terametres share the same three digits: the only difference is where the decimal point sits, and a metric prefix is just a name for that spot. Move the power along the ruler and watch the point hop, then change the significant figures and watch the digits round.</p>
+
+  <div class="sn-card">
+    <div class="sn-head"><span class="sn-label">Powers-of-ten ruler</span><span class="sn-live" id="snLive">mega · ten to the 6</span></div>
+    <div class="sn-hint">Each step right multiplies by 10 and moves the point one place right.</div>
+    <div class="sn-cw">
+      <canvas id="snCv" aria-label="A ruler of powers of ten from ten to the minus 9 to ten to the 12, above a row of digits with a moving decimal point"></canvas>
+      <div class="sn-over" id="snOver">4.83 × 10<sup>6</sup> m = <span class="sn-full">4 830 000 m = </span>4.83 Mm</div>
+    </div>
+    <div class="sn-ctl">
+      <div class="sn-sl-row"><span class="sn-sl-lab">Power of ten (n)</span><span class="sn-sl-val" id="snPv">n = 6</span></div>
+      <input type="range" class="sn-slider" id="snPow" min="-9" max="12" step="1" value="6" aria-label="Power of ten">
+      <div class="sn-ticks" id="snTicks"></div>
+    </div>
+    <div class="sn-ctl">
+      <div class="sn-sl-row"><span class="sn-sl-lab">Significant figures</span><span class="sn-sl-val" id="snSv">3 s.f.</span></div>
+      <input type="range" class="sn-slider" id="snSf" min="1" max="4" step="1" value="3" aria-label="Significant figures">
+      <div class="sn-ticks2"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    </div>
+    <div class="sn-stats">
+      <div><div class="sn-stat-l">Scientific notation</div><div class="sn-stat a" id="snSci">4.83 × 10<sup>6</sup> m</div></div>
+      <div><div class="sn-stat-l">With a prefix</div><div class="sn-stat b" id="snPre">4.83 Mm</div></div>
+    </div>
+  </div>
+
+  <div class="sn-card sec">
+    <div class="sn-tg">
+      <button class="sn-btn on" id="snB1" type="button">Prefix ladder</button>
+      <button class="sn-btn" id="snB2" type="button">Sig figs</button>
+    </div>
+    <p class="sn-drop" id="snDrop"></p>
+  </div>
+
+  <div class="sn-know">
+    <div class="sn-ktag"><span class="sn-kdot"></span><span class="sn-ktxt">Know This</span></div>
+    <p class="sn-kbody">Every metric prefix stands for a <span style="color:var(--acc)">power of ten</span>, so converting is just <span style="color:var(--acc)">moving the decimal point</span> while the <span style="color:var(--acc)">significant figures</span> stay the same.</p>
+  </div>
+</div>
+<script>
+(function(){
+  const CSS = getComputedStyle(document.documentElement);
+  const ACC = CSS.getPropertyValue("--acc").trim();
+  const RGB = CSS.getPropertyValue("--acc-rgb").trim();
+  const AMB = CSS.getPropertyValue("--amb").trim();
+  const INK = CSS.getPropertyValue("--ink").trim();
+  const DIM = CSS.getPropertyValue("--ink-dim").trim();
+  const LINE = CSS.getPropertyValue("--line").trim();
+  const canvas = document.getElementById("snCv");
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const buf = document.createElement("canvas"); const bctx = buf.getContext("2d");
+  const powEl = document.getElementById("snPow"), sfEl = document.getElementById("snSf");
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const MEAS = "48261";            /* the measured digits: 4.8261 */
+  const NMIN = -9, NMAX = 12;
+  const PREFIX = [
+    {e:-9, s:"n", name:"nano"}, {e:-6, s:"µ", name:"micro"}, {e:-3, s:"m", name:"milli"},
+    {e:-2, s:"c", name:"centi"}, {e:0, s:"", name:"no prefix"}, {e:3, s:"k", name:"kilo"},
+    {e:6, s:"M", name:"mega"}, {e:9, s:"G", name:"giga"}, {e:12, s:"T", name:"tera"}
+  ];
+  const SUP = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+
+  let n = 6, sf = 3, shown = 6, from = 6, t0 = 0, raf = 0;
+
+  /* exact rounding of the measured digits to sf significant figures (integer maths, no float drift) */
+  function sigDigits(k){
+    const full = parseInt(MEAS, 10), drop = MEAS.length - k;
+    let r = Math.round(full / Math.pow(10, drop));
+    return String(r);
+  }
+  /* write digits d (first digit is the units digit of the mantissa) with the point moved by p places */
+  function placePoint(d, p){
+    /* the number is 0.d x 10^(p+1); point sits after index p of the digit string */
+    let s = d;
+    if (p >= 0){
+      while (s.length < p + 1) s += "0";
+      const ip = s.slice(0, p + 1), fp = s.slice(p + 1);
+      return fp ? ip + "." + fp : ip;
+    }
+    return "0." + "0".repeat(-p - 1) + s;
+  }
+  function mantissa(d){ return d.length > 1 ? d[0] + "." + d.slice(1) : d; }
+  function prefixFor(e){ let best = PREFIX[0]; for (const p of PREFIX) if (p.e <= e) best = p; return best; }
+  function groupInt(str){
+    const parts = str.split("."); let ip = parts[0];
+    if (ip.length > 4) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return parts.length > 1 ? ip + "." + parts[1] : ip;
+  }
+  function supHTML(e){ return "10<sup>" + (e < 0 ? "−" + (-e) : e) + "</sup>"; }
+
+  function resize(){
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return; /* f27c: refuse a zero measurement, keep the last good size */
+    canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+    buf.width = canvas.width; buf.height = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function drawPow(x, y, e, size, col, align){
+    ctx.save();
+    ctx.fillStyle = col; ctx.textBaseline = "alphabetic";
+    ctx.font = "500 " + size + "px 'JetBrains Mono', monospace";
+    const base = "10", ex = (e < 0 ? "−" : "") + Math.abs(e);
+    const bw = ctx.measureText(base).width;
+    ctx.font = "500 " + Math.round(size * 0.68) + "px 'JetBrains Mono', monospace";
+    const ew = ctx.measureText(ex).width;
+    let x0 = align === "center" ? x - (bw + ew) / 2 : (align === "right" ? x - bw - ew : x);
+    ctx.font = "500 " + size + "px 'JetBrains Mono', monospace";
+    ctx.textAlign = "left"; ctx.fillText(base, x0, y);
+    ctx.font = "500 " + Math.round(size * 0.68) + "px 'JetBrains Mono', monospace";
+    ctx.fillText(ex, x0 + bw, y - size * 0.42);
+    ctx.restore();
+  }
+
+  function draw(){
+    const w = canvas.width / dpr, h = canvas.height / dpr;
+    if (!w || !h) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(0,0,0,1)"; ctx.fillRect(0, 0, w, h);
+
+    /* columns: one per place value from 10^-9 .. 10^12; column c holds the digit whose
+       position puts the point after it when n = c. Point for exponent e sits at the right edge of column e. */
+    const padX = w * 0.045;
+    const ncol = NMAX - NMIN + 1;
+    const cw = (w - 2 * padX) / ncol;
+    const colL = c => padX + (c - NMIN) * cw;   /* left edge of column c */
+    const ptX = e => colL(e) + cw;                    /* point position for exponent e */
+    const small = w < 520;
+
+    /* ---------- ruler ---------- */
+    const ry = h * 0.25;
+    ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ptX(NMIN), ry); ctx.lineTo(ptX(NMAX), ry); ctx.stroke();
+    /* lit part of the ruler from 10^0 to the current power */
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(" + RGB + ",0.55)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ptX(0), ry); ctx.lineTo(ptX(shown), ry); ctx.stroke(); ctx.restore();
+
+    const lab = Math.max(10, Math.min(18, h * 0.07));
+    for (let e = NMIN; e <= NMAX; e++){
+      const x = ptX(e), p = PREFIX.find(q => q.e === e);
+      const big = !!p;
+      ctx.strokeStyle = big ? DIM : LINE; ctx.lineWidth = big ? 1.5 : 1;
+      ctx.beginPath(); ctx.moveTo(x, ry - (big ? h * 0.045 : h * 0.022)); ctx.lineTo(x, ry + (big ? h * 0.045 : h * 0.022)); ctx.stroke();
+      if (p){
+        const active = Math.abs(shown - e) < 0.5;
+        ctx.font = (active ? "600 " : "500 ") + lab + "px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = active ? ACC : INK;
+        const sym = p.s === "" ? "1" : p.s;
+        const dx = (e === -3 ? -cw * 0.18 : (e === -2 ? cw * 0.18 : 0));
+        ctx.fillText(sym, x + dx, ry - h * 0.07);
+        if (!small){
+          const al = e === -3 ? "right" : (e === -2 ? "left" : "center");
+          const ax = e === -3 ? x + 5 : (e === -2 ? x - 5 : x);
+          drawPow(ax, ry + h * 0.115, e, Math.max(9, h * 0.038), DIM, al);
+        }
+      }
+    }
+    /* marker on the ruler */
+    const mx = ptX(shown);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(mx, ry, 0, mx, ry, h * 0.09);
+    g.addColorStop(0, "rgba(" + RGB + ",0.6)"); g.addColorStop(1, "rgba(" + RGB + ",0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, ry, h * 0.09, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(mx, ry, Math.max(4, h * 0.022), 0, Math.PI * 2); ctx.fill();
+
+    /* ---------- digit strip ---------- */
+    const dy = h * 0.56, ch = Math.min(h * 0.16, cw * 1.5);
+    const d = sigDigits(sf);
+    /* digit j of the rounded digits sits in column j; the point for power e sits after column e (the units column) */
+    const ne = n;    /* the digits shown belong to the target power */
+    const lastCol = Math.max(ne, d.length - 1);
+    const fs = Math.max(10, Math.min(cw * 0.86, h * 0.1));
+    for (let c = NMIN; c <= NMAX; c++){
+      const x = colL(c);
+      ctx.strokeStyle = "rgba(" + RGB + ",0.07)"; ctx.lineWidth = 1;
+      ctx.strokeRect(x + 1, dy - ch / 2, cw - 2, ch);
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "500 " + fs + "px 'JetBrains Mono', monospace";
+    for (let c = Math.min(ne, 0); c <= lastCol; c++){
+      let ch1, col, sig;
+      if (c >= 0 && c < d.length){ ch1 = d[c]; sig = true; }
+      else { ch1 = "0"; sig = false; }
+      col = sig ? ACC : AMB;
+      const x = colL(c) + cw / 2;
+      if (sig){
+        ctx.fillStyle = "rgba(" + RGB + ",0.13)"; ctx.fillRect(colL(c) + 1, dy - ch / 2, cw - 2, ch);
+      }
+      ctx.fillStyle = col; ctx.globalAlpha = sig ? 1 : 0.85;
+      ctx.fillText(ch1, x, dy + 1); ctx.globalAlpha = 1;
+    }
+    /* braces: significant figures versus placeholder zeros */
+    const by = dy + ch / 2 + h * 0.035, bl = Math.max(9, Math.min(13, h * 0.045));
+    function brace(c0, c1, col){
+      const x0 = colL(c0) + 3, x1 = colL(c1 + 1) - 3;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(x0, by - 4); ctx.lineTo(x0, by); ctx.lineTo(x1, by); ctx.lineTo(x1, by - 4); ctx.stroke();
+    }
+    ctx.font = "500 " + bl + "px 'JetBrains Mono', monospace"; ctx.textBaseline = "top";
+    brace(0, d.length - 1, ACC);
+    let zc = 0, z0 = 0, z1 = 0;
+    if (ne >= d.length){ zc = ne - d.length + 1; z0 = d.length; z1 = ne; }
+    else if (ne < 0){ zc = -ne; z0 = ne; z1 = -1; }
+    const sfTxt = d.length + " s.f.";
+    const zTxt = zc + " placeholder " + (zc === 1 ? "zero" : "zeros");
+    if (zc){ brace(z0, z1, AMB); }
+    if (zc && ne < 0){
+      ctx.textAlign = "right"; ctx.fillStyle = AMB; ctx.fillText(zTxt, colL(0) - 3, by + h * 0.03);
+      ctx.textAlign = "left"; ctx.fillStyle = ACC; ctx.fillText(sfTxt, colL(0) + 3, by + h * 0.03);
+    } else if (zc){
+      ctx.textAlign = "right"; ctx.fillStyle = ACC; ctx.fillText(sfTxt, colL(d.length) - 3, by + h * 0.03);
+      ctx.textAlign = "left"; ctx.fillStyle = AMB; ctx.fillText(zTxt, colL(d.length) + 3, by + h * 0.03);
+    } else {
+      ctx.textAlign = "center"; ctx.fillStyle = ACC; ctx.fillText(sfTxt, (colL(0) + colL(d.length)) / 2, by + h * 0.03);
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+    /* ghost of the standard position (after the first digit) */
+    const sx = ptX(0);
+    ctx.strokeStyle = DIM; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(sx, dy - ch * 0.75); ctx.lineTo(sx, dy + ch * 0.75); ctx.stroke(); ctx.setLineDash([]);
+
+    /* hop arcs from the standard position to the current point */
+    const hops = Math.round(Math.abs(shown));
+    const dir = shown >= 0 ? 1 : -1;
+    const travelled = Math.abs(shown);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < Math.ceil(travelled - 1e-6); i++){
+      const a = ptX(dir * i), b = ptX(dir * (i + 1));
+      const frac = Math.min(1, travelled - i);
+      const cx2 = (a + b) / 2, rr = Math.abs(b - a) / 2;
+      const ay = dy - ch / 2 - 3;
+      ctx.strokeStyle = "rgba(" + RGB + ",0.75)"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      if (dir > 0) ctx.arc(cx2, ay, rr, Math.PI, Math.PI + Math.PI * frac);
+      else ctx.arc(cx2, ay, rr, 0, -Math.PI * frac, true);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* the decimal point itself */
+    const px = ptX(shown), py = dy + ch * 0.32;
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const pg = ctx.createRadialGradient(px, py, 0, px, py, ch * 0.5);
+    pg.addColorStop(0, "rgba(" + RGB + ",0.9)"); pg.addColorStop(1, "rgba(" + RGB + ",0)");
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, ch * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(px, py, Math.max(2.5, fs * 0.13), 0, Math.PI * 2); ctx.fill();
+
+    /* thread from ruler marker to the point */
+    ctx.strokeStyle = "rgba(" + RGB + ",0.28)"; ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(mx, ry + h * 0.05); ctx.lineTo(px, dy - ch / 2 - 6 - (hops ? cw / 2 : 0)); ctx.stroke(); ctx.setLineDash([]);
+
+    /* hop count label */
+    const hl = Math.max(10, Math.min(15, h * 0.06));
+    ctx.font = "500 " + hl + "px 'JetBrains Mono', monospace";
+    ctx.textBaseline = "alphabetic";
+    const txt = n === 0 ? "point stays put" : (Math.abs(n) + (Math.abs(n) === 1 ? " place " : " places ") + (n > 0 ? "right" : "left"));
+    const tw = ctx.measureText(txt).width;
+    const lx = Math.min(Math.max((sx + ptX(n)) / 2, padX + tw / 2), w - padX - tw / 2);
+    ctx.textAlign = "center"; ctx.fillStyle = AMB;
+    ctx.fillText(txt, lx, dy - ch / 2 - cw / 2 - h * 0.035);
+
+    /* bloom */
+    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, buf.width, buf.height);
+    if (canvas.width && canvas.height) bctx.drawImage(canvas, 0, 0);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.38; ctx.filter = "blur(7px)";
+    (buf.width&&buf.height)&&ctx.drawImage(buf, 0, 0, w, h); ctx.restore();
+    /* vignette */
+    const cx = w / 2, cy = h / 2;
+    const vig = ctx.createRadialGradient(cx, cy, h * 0.28, cx, cy, w * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.52)");
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
+  }
+
+  function animate(now){
+    if (!t0) t0 = now;
+    const k = Math.min(1, (now - t0) / 420);
+    const e = 1 - Math.pow(1 - k, 3);
+    shown = from + (n - from) * e;
+    draw();
+    if (k < 1) raf = requestAnimationFrame(animate); else { shown = n; draw(); raf = 0; }
+  }
+
+  function updateText(){
+    const d = sigDigits(sf), m = mantissa(d), p = prefixFor(n), shift = n - p.e;
+    const pv = groupInt(placePoint(d, shift));
+    const unit = p.s + "m";
+    const full = groupInt(placePoint(d, n));
+    document.getElementById("snSci").innerHTML = m + " × " + supHTML(n) + " m";
+    document.getElementById("snPre").textContent = pv + " " + unit;
+    document.getElementById("snOver").innerHTML = m + " × " + supHTML(n) + " m = <span class=\"sn-full\">" + full + " m = </span>" + pv + " " + unit;
+    document.getElementById("snPv").textContent = "n = " + n;
+    document.getElementById("snSv").textContent = sf + " s.f.";
+    const exact = PREFIX.find(q => q.e === n);
+    document.getElementById("snLive").textContent = (exact ? (exact.e === 0 ? "plain metres" : exact.name) : "between prefixes") + " · ten to the " + (n < 0 ? "minus " + (-n) : n);
+    for (const el of [powEl, sfEl]){
+      const mn = parseFloat(el.min), mx = parseFloat(el.max);
+      el.style.setProperty("--fill", ((parseFloat(el.value) - mn) / (mx - mn) * 100) + "%");
+    }
+  }
+
+  function go(){
+    const nn = parseInt(powEl.value, 10);
+    sf = parseInt(sfEl.value, 10);
+    from = shown; n = nn; t0 = 0;
+    updateText();
+    if (reduce){ shown = n; draw(); return; }
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(animate);
+  }
+  powEl.addEventListener("input", go);
+  sfEl.addEventListener("input", go);
+
+  /* tick labels at honest positions on the power slider */
+  const ticks = document.getElementById("snTicks");
+  for (const p of PREFIX){
+    const sp = document.createElement("span");
+    sp.textContent = p.s === "" ? "1" : p.s;
+    sp.style.left = ((p.e - NMIN) / (NMAX - NMIN) * 100) + "%";
+    if (p.e === -3) sp.style.marginLeft = "-3px";
+    if (p.e === -2) sp.style.marginLeft = "3px";
+    ticks.appendChild(sp);
+  }
+
+  const DROPS = {
+    a: `Each prefix is a shortcut for one power of ten: nano (n) is 10<sup>−9</sup>, micro (µ) 10<sup>−6</sup>, milli (m) 10<sup>−3</sup>, centi (c) 10<sup>−2</sup>, kilo (k) 10<sup>3</sup>, mega (M) 10<sup>6</sup>, giga (G) 10<sup>9</sup> and tera (T) 10<sup>12</sup>. To swap a prefix for scientific notation, replace the prefix with its power: 4.83 Mm becomes 4.83 × 10<sup>6</sup> m. Going the other way, find the prefix whose power matches and the number in front stays the same. If the power sits between prefixes, such as 10<sup>4</sup>, use the prefix below and slide the point: 4.83 × 10<sup>4</sup> m = 48.3 km. Case matters: M (mega) is a million times bigger than the base unit, while m (milli) is a thousand times smaller.`,
+    b: `Scientific notation writes a number as a × 10<sup>n</sup>, where 1 ≤ a &lt; 10 and n is a whole number. Every digit in a counts as significant, so 4.83 × 10<sup>6</sup> shows exactly 3 significant figures, while 4 830 000 on its own leaves you guessing whether the zeros were measured. To round to a required number of significant figures, count from the first non-zero digit and round at that place: 4.8261 to 2 s.f. is 4.8. Leading zeros, like those in 0.000 004 83, are never significant; they only hold the point in place. Changing the prefix or the power never changes the number of significant figures, because the digits themselves never change.`
+  };
+  const b1 = document.getElementById("snB1"), b2 = document.getElementById("snB2"), drop = document.getElementById("snDrop");
+  function setDrop(which){
+    b1.classList.toggle("on", which === "a"); b2.classList.toggle("on", which === "b");
+    b1.setAttribute("aria-pressed", which === "a" ? "true" : "false");
+    b2.setAttribute("aria-pressed", which === "b" ? "true" : "false");
+    drop.innerHTML = DROPS[which];
+  }
+  b1.addEventListener("click", () => setDrop("a"));
+  b2.addEventListener("click", () => setDrop("b"));
+  setDrop("a");
+
+  updateText();
+  window.addEventListener("resize", resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+  resize();
+})();
+</script>
+<script>/* kwFit: the widget tells the page how tall it is, so the frame fits it (F14: never a viewport min-height inside a frame) */
+(function(){function h(){return Math.ceil(document.documentElement.scrollHeight);}function send(){try{parent.postMessage({kwH:h(),kwId:'g-scientific-notation-and-metric-prefixes'},'*');}catch(e){}}
+if(window.ResizeObserver){new ResizeObserver(send).observe(document.body);}window.addEventListener('load',send);setTimeout(send,600);setTimeout(send,2000);})();</script></body></html>

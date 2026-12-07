@@ -143,22 +143,27 @@ PAGES = {
    title="GAMSAT Section 3, as things you can move — knowhere",
    desc="(owned by build-gamsat-page.mjs)",
    name="GAMSAT"),
- "gamsat-free.html": dict(path="/gamsat-free", kind="ext",   # KW:GAMSAT-FREE 22 Nov 2026 — the eleven free models; owned by build-gamsat-page.mjs like /gamsat
-   title="Eleven free GAMSAT Section 3 models — knowhere",
+ "gamsat-free.html": dict(path="/gamsat-free", kind="ext",   # KW:GAMSAT-FREE 22 Nov 2026 — the free models (sixteen from 7 Dec); owned by build-gamsat-page.mjs like /gamsat
+   title="Sixteen free GAMSAT Section 3 models — knowhere",
    desc="(owned by build-gamsat-page.mjs)",
    name="GAMSAT free models"),
    # KW:GAMSAT-FREE-MODELS 3 Dec 2026 — one page per free model, /gamsat-free-<k>; owned by build-gamsat-page.mjs (ext: sitemap row + clean URL only)
  "gamsat-free-cardiac.html": dict(path="/gamsat-free-cardiac", kind="ext", title="The cardiac cycle and blood pressure, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: cardiac"),
  "gamsat-free-oxygen.html": dict(path="/gamsat-free-oxygen", kind="ext", title="The oxygen–haemoglobin curve, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: oxygen"),
  "gamsat-free-membrane.html": dict(path="/gamsat-free-membrane", kind="ext", title="The resting membrane potential, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: membrane"),
+ "gamsat-free-enzymes.html": dict(path="/gamsat-free-enzymes", kind="ext", title="Enzyme kinetics: Vmax and Km, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: enzymes"),
  "gamsat-free-gases.html": dict(path="/gamsat-free-gases", kind="ext", title="Partial pressures in a gas mixture, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: gases"),
  "gamsat-free-amino-acids.html": dict(path="/gamsat-free-amino-acids", kind="ext", title="Amino acid charge and pKa, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: amino-acids"),
  "gamsat-free-sn1-sn2.html": dict(path="/gamsat-free-sn1-sn2", kind="ext", title="SN1 and SN2 reactions, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: sn1-sn2"),
+ "gamsat-free-chirality.html": dict(path="/gamsat-free-chirality", kind="ext", title="Chirality and R/S naming, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: chirality"),
  "gamsat-free-ohm.html": dict(path="/gamsat-free-ohm", kind="ext", title="Ohm’s law and resistance, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: ohm"),
  "gamsat-free-pressure.html": dict(path="/gamsat-free-pressure", kind="ext", title="Pressure and depth in a fluid, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: pressure"),
  "gamsat-free-flow.html": dict(path="/gamsat-free-flow", kind="ext", title="Flow through a tube and the r⁴ rule, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: flow"),
+ "gamsat-free-eye.html": dict(path="/gamsat-free-eye", kind="ext", title="How the eye focuses, and glasses, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: eye"),
  "gamsat-free-estimating.html": dict(path="/gamsat-free-estimating", kind="ext", title="Estimating to check your answer, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: estimating"),
  "gamsat-free-log-scales.html": dict(path="/gamsat-free-log-scales", kind="ext", title="Log scales and orders of magnitude, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: log-scales"),
+ "gamsat-free-variation.html": dict(path="/gamsat-free-variation", kind="ext", title="Direct and inverse variation, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: variation"),
+ "gamsat-free-prefixes.html": dict(path="/gamsat-free-prefixes", kind="ext", title="Scientific notation and metric prefixes, as a model you can move — GAMSAT · knowhere", desc="(owned by build-gamsat-page.mjs)", name="GAMSAT free model: prefixes"),
  "404.html": dict(path=None, kind="404",
    title="404 — knowhere",
    desc="That page is nowhere. knowhere is here.",
@@ -490,7 +495,7 @@ def patch_server():
 
 def write_sitemap():
     prio = {"/":"1.0","/how-it-works":"0.9","/experience-it":"0.9","/pricing":"0.9","/for-parents":"0.8","/for-teachers":"0.8",
-            "/compare":"0.8","/gamsat":"0.8","/gamsat-free":"0.7","/gamsat-free-cardiac":"0.6","/gamsat-free-oxygen":"0.6","/gamsat-free-membrane":"0.6","/gamsat-free-gases":"0.6","/gamsat-free-amino-acids":"0.6","/gamsat-free-sn1-sn2":"0.6","/gamsat-free-ohm":"0.6","/gamsat-free-pressure":"0.6","/gamsat-free-flow":"0.6","/gamsat-free-estimating":"0.6","/gamsat-free-log-scales":"0.6","/mission":"0.6","/know-us":"0.6","/press":"0.6","/talk-to-us":"0.5","/privacy":"0.3","/terms":"0.3"}
+            "/compare":"0.8","/gamsat":"0.8","/gamsat-free":"0.7","/gamsat-free-cardiac":"0.6","/gamsat-free-oxygen":"0.6","/gamsat-free-membrane":"0.6","/gamsat-free-enzymes":"0.6","/gamsat-free-gases":"0.6","/gamsat-free-amino-acids":"0.6","/gamsat-free-sn1-sn2":"0.6","/gamsat-free-chirality":"0.6","/gamsat-free-ohm":"0.6","/gamsat-free-pressure":"0.6","/gamsat-free-flow":"0.6","/gamsat-free-eye":"0.6","/gamsat-free-estimating":"0.6","/gamsat-free-log-scales":"0.6","/gamsat-free-variation":"0.6","/gamsat-free-prefixes":"0.6","/mission":"0.6","/know-us":"0.6","/press":"0.6","/talk-to-us":"0.5","/privacy":"0.3","/terms":"0.3"}
     rows = []
     for f, p in PAGES.items():
         if not p["path"] or p["kind"] in ("noindex","404"): continue

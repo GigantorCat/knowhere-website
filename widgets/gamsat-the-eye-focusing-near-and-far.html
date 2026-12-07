@@ -1,0 +1,530 @@
+<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>The eye focusing near and far — live knowscape</title><style id="kwMobFix">body{padding-bottom:30px!important;margin-bottom:0!important}hr{display:none!important}.kw-foot{display:none!important}
+@media (max-width:480px){*{min-width:0;overflow-wrap:anywhere}div{flex-wrap:wrap}canvas,svg,img,video{max-width:100%!important;height:auto!important}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;max-width:100%}}
+body>*:last-child{margin-bottom:0!important;padding-bottom:0!important}html,body,body>*{min-height:0!important}
+@media (max-width:640px){h1{font-size:clamp(16px,4.5vw,25px)!important;font-weight:800!important;line-height:1.15!important}}</style></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --bg: #0B0D0C;
+  --bg2: #12160F;
+  --acc: #3A6FC8;
+  --acc-rgb: 58, 111, 200;
+  --ag:  rgba(var(--acc-rgb),.7);
+  --ag1: rgba(var(--acc-rgb),.12);
+  --ag2: rgba(var(--acc-rgb),.45);
+  --amb: #FAC775;
+  --ink: #EDEDE8;
+  --ink-dim: #8C9389;
+  --line: #262B26;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: radial-gradient(120% 80% at 50% -10%, #11160F 0%, #0B0D0C 55%);
+  font-family: 'Geist', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 40px 16px 0;
+}
+.sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+.ey-wrap { max-width: 720px; margin: 0 auto; }
+.ey-h1 { font-size: clamp(26px,6.5vw,44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 14px; }
+.ey-intro { font-size: 15.5px; color: var(--ink-dim); max-width: 58ch; line-height: 1.55; margin-bottom: 26px; }
+.ey-card {
+  background: linear-gradient(180deg,#12160F,#0d100b);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 var(--ag1);
+  margin-bottom: 20px;
+}
+.ey-card.sec { border-radius: 14px; }
+.ey-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ey-label { font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; color: #fff; }
+.ey-live { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; color: var(--acc); }
+.ey-hint { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-dim); margin: 6px 0 14px; line-height: 1.5; }
+.ey-q { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 8px; }
+.ey-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.ey-tg { display: flex; gap: 10px; }
+.ey-tog {
+  flex: 1 1 0; min-width: 0;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  padding: 12px 6px; border-radius: 999px; cursor: pointer;
+  background: #12160F; border: 1px solid var(--line); color: var(--ink-dim);
+  transition: all .2s;
+}
+.ey-tog.on, .ey-tog[aria-pressed="true"] { background: rgba(var(--acc-rgb),.1); border-color: var(--acc); color: var(--acc); box-shadow: 0 0 22px rgba(var(--acc-rgb),.18); }
+.ey-cv { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; box-shadow: inset 0 0 0 1px var(--ag1); }
+.ey-cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ey-tag {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  padding: 9px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px;
+  text-transform: uppercase; color: var(--acc); text-align: center;
+}
+.ey-ctl { margin-top: 18px; }
+.ey-row { display: flex; justify-content: space-between; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 10px; }
+.ey-row b { font-weight: 500; font-size: 13px; color: var(--acc); }
+.ey-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 3px; outline: none; background: linear-gradient(90deg, var(--acc) var(--fill,0%), #23291f var(--fill,0%)); }
+.ey-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #0B0D0C; border: 2px solid var(--acc); box-shadow: 0 0 16px var(--ag), 0 0 4px var(--ag); transition: box-shadow .15s; cursor: pointer; }
+.ey-slider::-webkit-slider-thumb:hover { box-shadow: 0 0 24px var(--acc), 0 0 8px var(--ag); }
+.ey-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #0B0D0C; border: 2px solid var(--acc); box-shadow: 0 0 16px var(--ag), 0 0 4px var(--ag); transition: box-shadow .15s; cursor: pointer; }
+.ey-slider:focus-visible { box-shadow: 0 0 0 3px var(--ag2); }
+.ey-ticks { position: relative; height: 14px; margin-top: 8px; margin-bottom: 14px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ink-dim); }
+.ey-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.ey-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 14px; }
+.ey-stat small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 6px; }
+.ey-stat b { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 500; }
+.ey-stat.a b { color: var(--acc); }
+.ey-stat.m b { color: var(--amb); }
+.ey-drop { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 16px; font-size: 14.5px; line-height: 1.65; color: var(--ink); }
+.ey-know { border-left: 3px solid var(--acc); padding: 16px 18px; background: linear-gradient(90deg, var(--ag1), rgba(0,0,0,0)); border-radius: 0 12px 12px 0; margin-bottom: 0; padding-bottom: 16px; }
+.ey-ktag { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--acc); }
+.ey-kdot { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 8px var(--acc); animation: eyPulse 2.4s ease-in-out infinite; }
+@keyframes eyPulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+.ey-kbody { font-size: 17.4px; line-height: 1.55; color: var(--ink); margin-bottom: 0; }
+@media (max-width: 560px) { .ey-cv { aspect-ratio: 4/3; } }
+@media (prefers-reduced-motion: reduce) { .ey-kdot { animation: none; } * { transition: none !important; } }
+</style>
+
+<div class="ey-wrap">
+  <h2 class="sr-only">Interactive cross-section of one eye on an optical bench: bring the object nearer or further and watch the lens bulge to keep the focus on the retina, then switch to an ageing, short-sighted or long-sighted eye and choose a glasses lens power that brings the focus back</h2>
+  <h1 class="ey-h1">Most of the focusing happens before light even reaches the <span style="color:var(--acc);text-shadow:0 0 26px var(--ag2)">lens</span></h1>
+  <p class="ey-intro">The curved cornea is a fixed spherical surface that does about two thirds of the bending. The lens behind it supplies the remaining third, and it is the only part that can change: it bulges for a near object and relaxes flat for a far one, and that adjusting is what keeps the picture on the retina. Bring the object in from 10 m to 10 cm and watch the lens fatten to hold the focus; then age the lens or stretch the eyeball and watch the focus slip off the retina.</p>
+
+  <div class="ey-card">
+    <div class="ey-head">
+      <span class="ey-label">One eye on an optical bench</span>
+      <span class="ey-live" id="eyLive">Normal eye · sharp</span>
+    </div>
+    <p class="ey-hint" id="eyHint">Bring the object in from 10 m to 10 cm. Watch the lens shape and where the rays meet.</p>
+
+    <div class="ey-q">Which eye</div>
+    <div class="ey-grid" role="group" aria-label="Which eye to model">
+      <button type="button" class="ey-tog md on" aria-pressed="true" data-m="normal">Normal eye</button>
+      <button type="button" class="ey-tog md" aria-pressed="false" data-m="ageing">Ageing lens</button>
+      <button type="button" class="ey-tog md" aria-pressed="false" data-m="short">Short-sighted</button>
+      <button type="button" class="ey-tog md" aria-pressed="false" data-m="long">Long-sighted</button>
+    </div>
+
+    <div class="ey-cv" id="eyCv">
+      <canvas id="eyCanvas" role="img" aria-label="Cross-section of an eye with rays from an object bending at the cornea and lens towards the retina"></canvas>
+      <div class="ey-tag" id="eyTag" aria-live="polite">Sharp · lens adds +4.0 D</div>
+    </div>
+
+    <div class="ey-ctl">
+      <div class="ey-row"><span>Object distance</span><b id="eyUV">25 cm</b></div>
+      <input type="range" class="ey-slider" id="eyU" aria-label="Object distance" min="0" max="100" step="1" value="20">
+      <div class="ey-ticks" id="eyTicksU"></div>
+
+      <div class="ey-row"><span>Glasses lens power</span><b id="eyPV">0 D</b></div>
+      <input type="range" class="ey-slider" id="eyP" aria-label="Glasses lens power" min="-8" max="8" step="0.25" value="0">
+      <div class="ey-ticks" id="eyTicksP"></div>
+    </div>
+
+    <div class="ey-stats">
+      <div class="ey-stat a"><small id="eyS1L">Lens adds (max 10 D)</small><b class="stat-value" id="eyS1">+4.0 D</b></div>
+      <div class="ey-stat m"><small>Glasses f = 1/P</small><b class="stat-value" id="eyS2">none</b></div>
+    </div>
+  </div>
+
+  <div class="ey-card sec">
+    <div class="ey-tg" role="group" aria-label="What the paragraph explains">
+      <button type="button" class="ey-tog dk on" aria-pressed="true" data-k="acc">Accommodation</button>
+      <button type="button" class="ey-tog dk" aria-pressed="false" data-k="gl">Glasses and power</button>
+    </div>
+    <p class="ey-drop" id="eyDrop" aria-live="polite"></p>
+  </div>
+
+  <div class="ey-know">
+    <div class="ey-ktag"><span class="ey-kdot"></span><span>Know This</span></div>
+    <p class="ey-kbody">The <span style="color:var(--acc)">cornea</span> does most of the bending at a fixed rate; the <span style="color:var(--acc)">lens</span> bulges to add power for near objects, and the picture is sharp only when the focus lands on the <span style="color:var(--acc)">retina</span>.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  /* Thin-lens model of the eye. The cornea and lens are treated as one adjustable lens; the retina sits L mm behind it.
+     P0 = relaxed power of a normal eye (1000/17 D), A = how many dioptres the lens can add (accommodation range).
+     Glasses close to the eye: powers add. Required power P = 1/u + 1000/L; the eye supplies what it can within [P0, P0 + A]. */
+  var CSS = getComputedStyle(document.documentElement);
+  var ACC = CSS.getPropertyValue("--acc").trim();
+  var RGB = CSS.getPropertyValue("--acc-rgb").trim();
+  var AMB = CSS.getPropertyValue("--amb").trim();
+  var INK = CSS.getPropertyValue("--ink").trim();
+  var DIM = CSS.getPropertyValue("--ink-dim").trim();
+  function hexRgb(hx) {
+    hx = String(hx).replace("#", "");
+    if (hx.length === 3) hx = hx[0] + hx[0] + hx[1] + hx[1] + hx[2] + hx[2];
+    var n = parseInt(hx, 16);
+    return ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255);
+  }
+  var AMB_RGB = hexRgb(AMB), INK_RGB = hexRgb(INK);
+  var MONO = "\"JetBrains Mono\", monospace";
+  var SANS = "\"Geist\", sans-serif";
+
+  var P0 = 1000 / 17;
+  var MODES = {
+    normal: { name: "Normal eye", L: 17.0, A: 10, stiff: 0, hint: "Bring the object in from 10 m to 10 cm. Watch the lens shape and where the rays meet." },
+    ageing: { name: "Ageing lens", L: 17.0, A: 1.5, stiff: 1, hint: "Bring the object to 25 cm. Then raise the glasses power above zero until the rays meet on the retina." },
+    short: { name: "Short-sighted", L: 18.0, A: 10, stiff: 0, hint: "Push the object out to 10 m. Then take the glasses power below zero and watch the meeting point move back." },
+    long: { name: "Long-sighted", L: 15.2, A: 10, stiff: 0, hint: "Bring the object to 25 cm. Then raise the glasses power above zero and watch the meeting point move forward." }
+  };
+  var DROPS = {
+    acc: "Light entering the eye is bent twice: first at the cornea, a fixed spherical surface worth about 43 dioptres, then at the lens, which adds roughly 16 more when it is relaxed. Only the lens can change. To look at something near, the ciliary muscle contracts, the lens is allowed to bulge into a fatter shape and its power rises; to look far, the muscle relaxes, the lens is pulled flatter and its power drops. This adjusting is called accommodation, and it keeps the image on the retina as objects move nearer and further. A young eye can add about 10 D, enough to focus on something 10 cm away. With age the lens stiffens and loses that range, the near point drifts out past arm&rsquo;s length, and reading glasses supply the few dioptres the lens no longer can.",
+    gl: "A short-sighted eye is too long for its power, or too strong for its length, so light from a far object meets in front of the retina and has spread out again by the time it arrives. A concave (diverging) lens with negative power spreads the incoming rays a little so the eye focuses them further back, onto the retina. A long-sighted eye is too short or too weak, so the focus would land behind the retina; a convex (converging) lens with positive power adds bending so the rays meet sooner. Lens power is P = 1/f, measured in dioptres when f is in metres, and the powers of thin lenses close together simply add. A &minus;2 D lens has a focal length of &minus;0.5 m, and a +2.5 D reading lens has f = 0.4 m. Choosing a glasses power means adding or removing exactly the dioptres the eye is missing."
+  };
+
+  var canvas = document.getElementById("eyCanvas"), ctx = canvas.getContext("2d");
+  var wrap = document.getElementById("eyCv");
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var buf = document.createElement("canvas"), bctx = buf.getContext("2d");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var uEl = document.getElementById("eyU"), pEl = document.getElementById("eyP");
+  var uV = document.getElementById("eyUV"), pV = document.getElementById("eyPV");
+  var live = document.getElementById("eyLive"), tag = document.getElementById("eyTag"), hint = document.getElementById("eyHint");
+  var s1 = document.getElementById("eyS1"), s1L = document.getElementById("eyS1L"), s2 = document.getElementById("eyS2");
+  var drop = document.getElementById("eyDrop");
+
+  var mode = "normal";
+  var tgt = { s: 0.2, Pg: 0, L: 17, A: 10, stiff: 0 };
+  var cur = { s: 0.2, Pg: 0, L: 17, A: 10, stiff: 0 };
+  var from = null, t0 = 0, raf = 0, DUR = 420;
+
+  function uOf(s) { return 0.1 * Math.pow(10, 2 * s); }
+  function physics(u, Pg, L, A) {
+    var Preq = 1 / u + 1000 / L;
+    var Pused = Math.min(P0 + A, Math.max(P0, Preq - Pg));
+    var Ptot = Pused + Pg;
+    var v = 1000 / (Ptot - 1 / u);
+    var miss = v - L;
+    return { Preq: Preq, Pused: Pused, Ptot: Ptot, v: v, miss: miss, acc: Pused - P0, sharp: Math.abs(miss) < 0.08 };
+  }
+  function fmtDist(u) {
+    if (u < 0.995) return Math.round(u * 100) + " cm";
+    return (u >= 9.95 ? "10" : u.toFixed(1)) + " m";
+  }
+  function fmtP(P) {
+    if (Math.abs(P) < 0.001) return "0 D";
+    return (P > 0 ? "+" : "−") + Math.abs(P).toFixed(2) + " D";
+  }
+  function fmtF(P) {
+    if (Math.abs(P) < 0.001) return "none";
+    var f = 1 / P, sgn = f < 0 ? "−" : "";
+    var a = Math.abs(f);
+    return a >= 0.995 ? sgn + a.toFixed(1) + " m" : sgn + Math.round(a * 100) + " cm";
+  }
+
+  function ticks(el, items) {
+    el.innerHTML = "";
+    items.forEach(function (it) {
+      var sp = document.createElement("span");
+      sp.style.left = it[0] + "%";
+      sp.textContent = it[1];
+      el.appendChild(sp);
+    });
+  }
+  function pct(v) { return 50 * Math.log10(v / 0.1); }
+  ticks(document.getElementById("eyTicksU"), [[0, "10 cm"], [pct(0.25), "25 cm"], [pct(1), "1 m"], [pct(3), "3 m"], [100, "10 m"]]);
+  ticks(document.getElementById("eyTicksP"), [[0, "−8 D"], [25, "−4 D"], [50, "0"], [75, "+4 D"], [100, "+8 D"]]);
+
+  function fill(el) {
+    var mn = parseFloat(el.min), mx = parseFloat(el.max), v = parseFloat(el.value);
+    el.style.setProperty("--fill", ((v - mn) / (mx - mn) * 100) + "%");
+  }
+
+  function updateText() {
+    var M = MODES[mode];
+    var u = uOf(tgt.s), ph = physics(u, tgt.Pg, M.L, M.A);
+    uV.textContent = fmtDist(u);
+    pV.textContent = fmtP(tgt.Pg);
+    live.textContent = M.name + " · " + (ph.sharp ? "sharp" : "blurred");
+    var atMax = M.A - ph.acc < 0.02;
+    if (ph.sharp) tag.textContent = "Sharp · lens adds +" + ph.acc.toFixed(1) + " D" + (atMax ? " · at its limit" : "");
+    else if (ph.miss > 0) tag.textContent = "Blur · focus " + ph.miss.toFixed(1) + " mm behind the retina";
+    else tag.textContent = "Blur · focus " + (-ph.miss).toFixed(1) + " mm in front of the retina";
+    s1L.textContent = "Lens adds (max " + M.A + " D)";
+    s1.textContent = "+" + ph.acc.toFixed(1) + " D";
+    s2.textContent = fmtF(tgt.Pg);
+  }
+
+  function resize() {
+    var r = wrap.getBoundingClientRect();
+    if (!r.width || !r.height) return; /* f27c: refuse a zero measurement, keep the last good size */
+    if (r.width < 4 || r.height < 4) return;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    buf.width = canvas.width; buf.height = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function ease(k) { return 1 - Math.pow(1 - k, 3); }
+  function go() {
+    if (reduce) { cur = { s: tgt.s, Pg: tgt.Pg, L: tgt.L, A: tgt.A, stiff: tgt.stiff }; draw(); return; }
+    from = { s: cur.s, Pg: cur.Pg, L: cur.L, A: cur.A, stiff: cur.stiff };
+    t0 = performance.now();
+    if (!raf) raf = requestAnimationFrame(step);
+  }
+  function step(now) {
+    var k = Math.min(1, (now - t0) / DUR), e = ease(k);
+    for (var key in tgt) cur[key] = from[key] + (tgt[key] - from[key]) * e;
+    draw();
+    raf = k < 1 ? requestAnimationFrame(step) : 0;
+  }
+
+  function blurText(txt, x, y, size, spread, rgb, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(Math.PI);
+    ctx.font = "800 " + size + "px " + SANS;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (spread < 0.7) {
+      ctx.fillStyle = "rgba(" + rgb + ",0.95)";
+      ctx.fillText(txt, 0, 0);
+    } else {
+      var N = 10, r = spread;
+      ctx.fillStyle = "rgba(" + rgb + "," + Math.min(0.9, 1.6 / N + 0.08 / (1 + r / 6)) + ")";
+      for (var i = 0; i < N; i++) {
+        var a = i / N * Math.PI * 2;
+        ctx.fillText(txt, Math.cos(a) * r, Math.sin(a) * r);
+        ctx.fillText(txt, Math.cos(a + 0.3) * r * 0.5, Math.sin(a + 0.3) * r * 0.5);
+      }
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    var w = canvas.width / dpr, h = canvas.height / dpr;
+    if (w < 10 || h < 10) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.setLineDash([]);
+
+    var ax = h * 0.5;
+    var R0 = Math.min(h * 0.34, w * 0.21);
+    var pxmm = 1.55 * R0 / 17;
+    var EX = 2.0;
+    var xf = w * 0.5;
+    var Rx = ((cur.L / 17) * 1.55 + 0.45) / 2 * R0, Ry = R0;
+    var xc = xf + Rx, xret = xf + 2 * Rx;
+    var xl = xf + 0.45 * R0;
+    var xg = xf - 0.30 * R0;
+    var u = uOf(cur.s), Pg = cur.Pg;
+    var ph = physics(u, Pg, cur.L, cur.A);
+    var xfoc = xret + ph.miss * pxmm * EX;
+    var xfocD = Math.min(xfoc, w - 10);
+    var xoFar = w * 0.06, xoNear = xg - w * 0.1;
+    var xo = xoNear + (xoFar - xoNear) * cur.s;
+    var hE = h * 0.22;
+    var ytip = ax - hE / 2;
+    var m0 = (ax - ytip) / (xl - xo);
+    var yfoc = ytip + m0 * (xfocD - xo);
+    var fs = "11px " + MONO;
+
+    /* bench axis */
+    ctx.save();
+    ctx.strokeStyle = "rgba(" + INK_RGB + ",0.16)"; ctx.lineWidth = 1; ctx.setLineDash([3, 6]);
+    ctx.beginPath(); ctx.moveTo(w * 0.03, ax); ctx.lineTo(w * 0.97, ax); ctx.stroke();
+    ctx.restore();
+
+    /* glasses lens */
+    var rG = 0.62 * R0;
+    if (Math.abs(Pg) > 0.01) {
+      var t = Math.abs(Pg) * 0.011 * R0, e;
+      ctx.save();
+      ctx.beginPath();
+      if (Pg > 0) {
+        e = 0.012 * R0;
+        ctx.moveTo(xg - e, ax - rG);
+        ctx.quadraticCurveTo(xg - e - 2 * t, ax, xg - e, ax + rG);
+        ctx.lineTo(xg + e, ax + rG);
+        ctx.quadraticCurveTo(xg + e + 2 * t, ax, xg + e, ax - rG);
+      } else {
+        e = 0.03 * R0 + t * 0.6;
+        ctx.moveTo(xg - e, ax - rG);
+        ctx.quadraticCurveTo(xg - e + 2 * t, ax, xg - e, ax + rG);
+        ctx.lineTo(xg + e, ax + rG);
+        ctx.quadraticCurveTo(xg + e - 2 * t, ax, xg + e, ax - rG);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(" + RGB + ",0.16)"; ctx.fill();
+      ctx.strokeStyle = "rgba(" + RGB + ",0.85)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.font = fs; ctx.fillStyle = "rgba(" + RGB + ",0.9)"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(fmtP(Pg), xg, ax + rG + 6);
+      ctx.restore();
+    }
+
+    /* eyeball */
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(xc, ax, Rx, Ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(" + RGB + ",0.045)"; ctx.fill();
+    ctx.strokeStyle = "rgba(" + INK_RGB + ",0.28)"; ctx.lineWidth = 1.5; ctx.stroke();
+    /* cornea: front arc, where most of the bending happens */
+    ctx.beginPath(); ctx.ellipse(xc, ax, Rx, Ry, 0, Math.PI * 0.72, Math.PI * 1.28);
+    ctx.strokeStyle = "rgba(" + RGB + ",0.95)"; ctx.lineWidth = 3; ctx.stroke();
+    /* retina: back arc */
+    ctx.beginPath(); ctx.ellipse(xc, ax, Rx, Ry, 0, -Math.PI * 0.42, Math.PI * 0.42);
+    ctx.strokeStyle = "rgba(" + AMB_RGB + ",0.9)"; ctx.lineWidth = 3; ctx.stroke();
+    /* iris */
+    var xi = xf + 0.26 * R0, yiTop = ax - Math.sqrt(Math.max(0, 1 - Math.pow((xi - xc) / Rx, 2))) * Ry;
+    ctx.strokeStyle = "rgba(" + INK_RGB + ",0.45)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(xi, yiTop + 4); ctx.lineTo(xi, ax - 0.62 * R0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xi, 2 * ax - yiTop - 4); ctx.lineTo(xi, ax + 0.62 * R0); ctx.stroke();
+    ctx.restore();
+
+    /* the lens: bulges as it adds power */
+    var rl = 0.5 * R0, th = R0 * (0.07 + 0.022 * ph.acc);
+    var lensRgb = cur.stiff > 0.5 ? AMB_RGB : RGB;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(xl, ax - rl);
+    ctx.quadraticCurveTo(xl - 2 * th, ax, xl, ax + rl);
+    ctx.quadraticCurveTo(xl + 2 * th, ax, xl, ax - rl);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(" + lensRgb + ",0.32)"; ctx.fill();
+    ctx.strokeStyle = "rgba(" + lensRgb + ",0.95)"; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.restore();
+
+    /* rays from the top of the object */
+    var rp = 0.42 * R0, K = 0.2;
+    /* share of the eye bending done at the cornea: about two thirds of a relaxed eye (P0), less as the lens adds power */
+    var fC = (2 / 3) * P0 / ph.Pused;
+    var yr = [], xrArr = [];
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(" + RGB + ",0.85)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    [1, -1, 0].forEach(function (sgn) {
+      /* each ray leaves the top of the object aimed at the pupil; a glasses lens kinks it at xg before it enters */
+      var yg, mIn, mOut, ye;
+      if (sgn === 0) { yg = ytip + m0 * (xg - xo); mOut = m0; ye = ax; }
+      else {
+        mIn = (ax + sgn * rp - ytip) / (xl - xo);
+        yg = ytip + mIn * (xg - xo);
+        mOut = mIn - K * Pg * (yg - ax) / h;
+        ye = yg + mOut * (xl - xg);
+      }
+      /* where the ray meets the cornea arc */
+      var xC = xf, yC = yg;
+      for (var it = 0; it < 4; it++) {
+        yC = yg + mOut * (xC - xg);
+        xC = xc - Rx * Math.sqrt(Math.max(0, 1 - Math.pow((yC - ax) / Ry, 2)));
+      }
+      yC = yg + mOut * (xC - xg);
+      /* split the total bend T so the cornea does fC of it and the lens the rest, still meeting at the focus */
+      var d1 = xl - xC, d2 = xfocD - xl;
+      var T = ((yfoc - yC - mOut * d1) / d2 - mOut) / (1 + fC * d1 / d2);
+      var m2 = mOut + fC * T;
+      ye = yC + m2 * d1;
+      var m3 = (yfoc - ye) / d2;
+      var yR = ye + m3 * (xret - xl);
+      var xR = xc + Rx * Math.sqrt(Math.max(0, 1 - Math.pow((yR - ax) / Ry, 2)));
+      yR = ye + m3 * (xR - xl);
+      yr.push(yR); xrArr.push(xR);
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(xo, ytip); ctx.lineTo(xg, yg); ctx.lineTo(xC, yC); ctx.lineTo(xl, ye);
+      if (xfocD <= xR) { ctx.lineTo(xR, yR); ctx.stroke(); }
+      else {
+        ctx.lineTo(xR, yR); ctx.stroke();
+        ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(xR, yR); ctx.lineTo(xfocD, yfoc); ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    /* focus point and the patch it makes on the retina */
+    var spread = Math.abs(yr[0] - yr[1]) / 2;
+    var xR0 = xrArr[2], yR0 = yr[2];
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var halo = ctx.createRadialGradient(xfocD, yfoc, 0, xfocD, yfoc, 14);
+    halo.addColorStop(0, "rgba(" + RGB + ",0.6)"); halo.addColorStop(1, "rgba(" + RGB + ",0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(xfocD, yfoc, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(xfocD, yfoc, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(" + AMB_RGB + ",0.9)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(xR0, yR0 - Math.max(spread, 1.5)); ctx.lineTo(xR0, yR0 + Math.max(spread, 1.5)); ctx.stroke();
+    ctx.restore();
+
+    /* the image on the retina: upside down, blurred by the patch */
+    var imgH = 2 * Math.abs(yR0 - ax);
+    if (imgH > 4) blurText("E", xR0 - imgH * 0.32, ax, imgH / 0.72, spread, AMB_RGB, true);
+
+    /* the object */
+    blurText("E", xo, ax, hE / 0.72, 0, INK_RGB, false);
+
+    /* labels */
+    ctx.save();
+    ctx.font = fs; ctx.textBaseline = "top";
+    ctx.fillStyle = "rgba(" + INK_RGB + ",0.7)"; ctx.textAlign = "center";
+    ctx.fillText("object", xo, ax - hE / 2 - 18);
+    ctx.fillStyle = "rgba(" + INK_RGB + ",0.9)";
+    ctx.fillText(fmtDist(u) + " away", xo, ax + hE / 2 + 8);
+    ctx.fillStyle = "rgba(" + RGB + ",0.95)"; ctx.textAlign = "left";
+    ctx.fillText("cornea", xf + 0.1 * R0, ax - 0.86 * R0);
+    ctx.fillStyle = "rgba(" + AMB_RGB + ",0.95)"; ctx.textAlign = "right";
+    ctx.fillText("retina", xret - 0.08 * R0, ax - 0.86 * R0);
+    ctx.fillStyle = "rgba(" + lensRgb + ",0.95)"; ctx.textAlign = "center";
+    ctx.fillText(cur.stiff > 0.5 ? "stiff lens" : "lens", xl, ax + rl + 8);
+    if (!ph.sharp) {
+      ctx.fillStyle = "rgba(" + RGB + ",0.95)"; ctx.textAlign = xfocD > w - 60 ? "right" : "left";
+      ctx.fillText("focus", xfocD + (xfocD > w - 60 ? -8 : 8), yfoc - 16);
+    }
+    ctx.restore();
+
+    /* bloom */
+    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, buf.width, buf.height);
+    if (canvas.width && canvas.height) bctx.drawImage(canvas, 0, 0);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.38; ctx.filter = "blur(7px)";
+    (buf.width&&buf.height)&&ctx.drawImage(buf, 0, 0, w, h); ctx.restore();
+
+    /* vignette */
+    var vig = ctx.createRadialGradient(w / 2, ax, h * 0.28, w / 2, ax, w * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.52)");
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
+  }
+
+  function setMode(m) {
+    mode = m;
+    var M = MODES[m];
+    tgt.L = M.L; tgt.A = M.A; tgt.stiff = M.stiff;
+    hint.textContent = M.hint;
+    document.querySelectorAll(".ey-tog.md").forEach(function (b) {
+      var on = b.getAttribute("data-m") === m;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.classList.toggle("on", on);
+    });
+    updateText(); go();
+  }
+  document.querySelectorAll(".ey-tog.md").forEach(function (b) {
+    b.addEventListener("click", function () { setMode(b.getAttribute("data-m")); });
+  });
+
+  function setDrop(k) {
+    drop.innerHTML = DROPS[k];
+    document.querySelectorAll(".ey-tog.dk").forEach(function (b) {
+      var on = b.getAttribute("data-k") === k;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.classList.toggle("on", on);
+    });
+  }
+  document.querySelectorAll(".ey-tog.dk").forEach(function (b) {
+    b.addEventListener("click", function () { setDrop(b.getAttribute("data-k")); });
+  });
+
+  function onU() { fill(uEl); tgt.s = parseFloat(uEl.value) / 100; updateText(); go(); }
+  function onP() { fill(pEl); tgt.Pg = parseFloat(pEl.value); updateText(); go(); }
+  uEl.addEventListener("input", onU); uEl.addEventListener("change", onU);
+  pEl.addEventListener("input", onP); pEl.addEventListener("change", onP);
+
+  fill(uEl); fill(pEl);
+  setDrop("acc");
+  updateText();
+  resize();
+  if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(wrap);
+  window.addEventListener("resize", resize);
+})();
+</script>
+<script>/* kwFit: the widget tells the page how tall it is, so the frame fits it (F14: never a viewport min-height inside a frame) */
+(function(){function h(){return Math.ceil(document.documentElement.scrollHeight);}function send(){try{parent.postMessage({kwH:h(),kwId:'g-the-eye-focusing-near-and-far'},'*');}catch(e){}}
+if(window.ResizeObserver){new ResizeObserver(send).observe(document.body);}window.addEventListener('load',send);setTimeout(send,600);setTimeout(send,2000);})();</script></body></html>
