@@ -3,13 +3,13 @@
    knowhere.me/hsc/chemistry/collision-theory — P3's second destination on Mon 21 and G-SUBJ's first real URL.
    1. widgets/collision-theory-chemistry.html — the app's cached cpt_193cbac6 widget (f43 fix inside) with the chemistry
       accent baked via the app's own injectAccent (lifted from Backend/knowhereApp/server.js at build time, never copied),
-      kwMobFix's static rules, and a height beacon so the frame fits the content. The teal source is never touched.
+      MOBFIX's static rules (id kwSiteFix) and the app's phone layer (phone-layer.mjs, 7 Dec 2026), and a height beacon so the frame fits the content. The teal source is never touched.
    2. hsc/chemistry/collision-theory.html — the page. <base href="/"> so every ./ script on the site resolves from root.
    3. knowhere-pixel.js — ViewContent + scroll events scoped to /hsc/ and /vce/ beside the for-parents/experience-it rule.
    Dry-run by default; --apply writes. Backups .bak-<stamp> beside the pixel; receipts read back from disk. */
 const fs=require('fs'),path=require('path');
 const APPLY=process.argv[2]==='--apply';
-const APP=path.join(__dirname,'..','..','Backend','knowhereApp');
+const APP=process.env.KW_APP?path.resolve(process.env.KW_APP):path.join(__dirname,'..','..','Backend','knowhereApp');
 const SRC=path.join(APP,'widgets-cache','concepts','cpt_193cbac6--collision-theory.html');
 const ACCENT='#3E9AD6';   /* the app's chemistry (SUBJECTS palette) */
 const stamp=new Date().toISOString().replace(/[:.]/g,'-');
@@ -23,15 +23,15 @@ const raw=fs.readFileSync(SRC,'utf8');
 if(!/f43/.test(raw)){console.error('cached widget lacks the f43 fix — stop');process.exit(1);}
 const baked=injectAccent(raw,ACCENT);
 if(/#3AADA0/i.test(baked)){console.error('teal survived the bake');process.exit(1);}
-const MOBFIX=`<style id="kwMobFix">body{padding-bottom:30px!important;margin-bottom:0!important}hr{display:none!important}.kw-foot{display:none!important}
-@media (max-width:480px){*{min-width:0;overflow-wrap:anywhere}div{flex-wrap:wrap}canvas,svg,img,video{max-width:100%!important;height:auto!important}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;max-width:100%}}
-body>*:last-child{margin-bottom:0!important;padding-bottom:0!important}html,body,body>*{min-height:0!important}
-@media (max-width:640px){h1{font-size:clamp(16px,4.5vw,25px)!important;font-weight:800!important;line-height:1.15!important}}</style>`;
+/* MOBFIX (id kwSiteFix) + the app's phone layer, shared with build-concept-pages.mjs (7 Dec 2026: see phone-layer.mjs) */
+const {phoneLayer,PHONE_FILE,MOBFIX_ID,OLD_MOBFIX_ID}=require('./phone-layer.mjs');
+const {PHONE_CSS,PHONE_JS,PHONE_TAG,MOBFIX}=phoneLayer(APP);
 const BEACON=`<script>/* kwFit: tell the page how tall the content is, so the frame fits it (F14: never a viewport min-height inside a frame) */
 (function(){function h(){return Math.ceil(document.documentElement.scrollHeight);}function send(){try{parent.postMessage({kwH:h(),kwId:'collision-theory'},'*');}catch(e){}}
 if(window.ResizeObserver){new ResizeObserver(send).observe(document.body);}window.addEventListener('load',send);setTimeout(send,600);setTimeout(send,2000);})();</script>`;
-const WIDGET=`<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>collision theory — live knowscape</title>${MOBFIX}</head><body>
+const WIDGET=`<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>collision theory — live knowscape</title>${MOBFIX}${PHONE_CSS}</head><body>
 ${baked}
+${PHONE_TAG}
 ${BEACON}</body></html>`;
 
 /* ── 2. the page ── */
@@ -299,12 +299,13 @@ try{ new Function(pxOut); }catch(e){ console.error('pixel does not parse after p
 console.log((APPLY?'APPLY':'DRY RUN')+' · widget '+WIDGET.length+'B (accent '+ACCENT+') · page '+PAGE.length+'B · pixel edits '+pxEdits);
 if(!APPLY) process.exit(0);
 fs.mkdirSync('widgets',{recursive:true}); fs.mkdirSync(path.join('hsc','chemistry'),{recursive:true});
+if(!fs.existsSync(PHONE_FILE)||fs.readFileSync(PHONE_FILE,'utf8')!==PHONE_JS) fs.writeFileSync(PHONE_FILE,PHONE_JS);
 fs.writeFileSync(path.join('widgets','collision-theory-chemistry.html'),WIDGET);
 fs.writeFileSync(path.join('hsc','chemistry','collision-theory.html'),PAGE);
 if(pxEdits){ fs.writeFileSync(PIX+'.bak-'+stamp,px); fs.writeFileSync(PIX,pxOut); }
 /* receipts, from disk */
 const w=fs.readFileSync(path.join('widgets','collision-theory-chemistry.html'),'utf8'), pg=fs.readFileSync(path.join('hsc','chemistry','collision-theory.html'),'utf8'), pf=fs.readFileSync(PIX,'utf8');
-const ok=[ [!/#3AADA0/i.test(w),'widget: no teal'], [w.includes('kwMobFix'),'widget: kwMobFix'], [w.includes('f43'),'widget: f43'], [w.includes('kwH'),'widget: beacon'],
+const ok=[ [!/#3AADA0/i.test(w),'widget: no teal'], [w.includes(MOBFIX_ID)&&!w.includes(OLD_MOBFIX_ID),'widget: '+MOBFIX_ID], [w.includes(PHONE_TAG),'widget: phone layer'], [w.includes('f43'),'widget: f43'], [w.includes('kwH'),'widget: beacon'],
   [pg.includes('<base href="/">'),'page: base'], [pg.includes(TITLE),'page: title'], [pg.includes('/widgets/collision-theory-chemistry.html'),'page: iframe src'], [pg.includes('for-parents?as=parent'),'page: parent door'], [pg.includes('signup?as=teacher'),'page: teacher door (KW:FOUNDDUO)'], [pg.includes('knowhere-passbar.js?v=7'),'page: founding duo bar (KW:FOUNDDUO)'], [!pg.includes('data-pass-days') && pg.includes('class="pass-line"'),'page: no pass box (retirepass)'], [pg.includes('data-kw-handoff'),'page: the handoff'], [pg.includes('knowhere-handoff.js'),'page: handoff component loaded'],
   [pf.split('KW:CONCEPT').length-1===2,'pixel: two KW:CONCEPT marks'], [fs.readFileSync(SRC,'utf8')===raw,'teal source untouched'] ];
 let bad=0; for(const [c,n] of ok){ console.log((c?'  ✓ ':'  ✗ ')+n); if(!c) bad++; }

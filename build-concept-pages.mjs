@@ -18,14 +18,15 @@
    in the app repo are opened read-only and never written.                                                */
 import fs from 'node:fs';
 import path from 'node:path';
-import { VCAA_LINE } from './vcaa-ack.mjs';   /* the VCAA acknowledgement, VCE pages only (11 Oct 2026) */
+import { VCAA_LINE } from './vcaa-ack.mjs';
+import { phoneLayer, PHONE_FILE, MOBFIX_ID, OLD_MOBFIX_ID } from './phone-layer.mjs';   /* the app's phone layer (7 Dec 2026) */   /* the VCAA acknowledgement, VCE pages only (11 Oct 2026) */
 
 const APPLY = process.argv.includes('--apply');
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
 /* --only rebuilds the sitemap from a partial set — it is a dry-run lens, never a write mode */
 if (ONLY && process.argv.includes('--apply')) { console.error('✗ --only is dry-run only (it would trim the sitemap)'); process.exit(1); }
 const ROOT = process.cwd();
-const APP = path.join(ROOT, '..', '..', 'Backend', 'knowhereApp');
+const APP = process.env.KW_APP ? path.resolve(process.env.KW_APP) : path.join(ROOT, '..', '..', 'Backend', 'knowhereApp');
 const FLAT = path.join(APP, 'widgets-cache', 'concepts');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 
@@ -336,10 +337,11 @@ html,body{margin:0;padding:0;background:#070708}
 @media (prefers-reduced-motion:reduce){.kw-c *{animation:none!important;transition:none!important}}
 `;
 
-const MOBFIX = `<style id="kwMobFix">body{padding-bottom:30px!important;margin-bottom:0!important}hr{display:none!important}.kw-foot{display:none!important}
-@media (max-width:480px){*{min-width:0;overflow-wrap:anywhere}div{flex-wrap:wrap}canvas,svg,img,video{max-width:100%!important;height:auto!important}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;max-width:100%}}
-body>*:last-child{margin-bottom:0!important;padding-bottom:0!important}html,body,body>*{min-height:0!important}
-@media (max-width:640px){h1{font-size:clamp(16px,4.5vw,25px)!important;font-weight:800!important;line-height:1.15!important}}</style>`;
+/* the widget wrapper: MOBFIX (id kwSiteFix) + the app's phone layer (HIDE_CSS in the head, the shared boot after the
+   widget) + the kwFit beacon. Phone layer added 7 Dec 2026 (Cat: "not squished but some not displaying properly"):
+   the old kwMobFix sheet locked 123 of 186 pictures at a 2:1 strip on a phone and cut off what was drawn below it.
+   See phone-layer.mjs for the why. Desktop is untouched. */
+const { PHONE_CSS, PHONE_JS, PHONE_TAG, MOBFIX } = phoneLayer(APP);
 
 const beacon = id => `<script>/* kwFit: the widget tells the page how tall it is, so the frame fits it (F14: never a viewport min-height inside a frame) */
 (function(){function h(){return Math.ceil(document.documentElement.scrollHeight);}function send(){try{parent.postMessage({kwH:h(),kwId:'${id}'},'*');}catch(e){}}
@@ -402,8 +404,9 @@ function buildPage(p) {
   const verb = draggable ? 'drag it' : 'play with it';
   const heroVerb = draggable ? 'Drag it. Watch what actually changes.' : 'Try it. Watch what actually changes.';
   const widgetName = `${p.slug}-${p.dir}.html`;
-  const widget = `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} — live knowscape</title>${MOBFIX}</head><body>
+  const widget = `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} — live knowscape</title>${MOBFIX}${PHONE_CSS}</head><body>
 ${baked}
+${PHONE_TAG}
 ${beacon(p.slug)}</body></html>`;
 
   /* ── 2. the page ── */
@@ -731,7 +734,7 @@ try {
     for (const m of fs.readFileSync(q, 'utf8').matchAll(/widgets\/([A-Za-z0-9._-]+\.html)/g)) referenced.add(m[1]);
   } };
   walk('.');
-  const mine = w => { const h = fs.readFileSync(path.join('widgets', w), 'utf8'); return h.includes('kwMobFix') && h.includes('kwH'); };
+  const mine = w => { const h = fs.readFileSync(path.join('widgets', w), 'utf8'); return (h.includes(OLD_MOBFIX_ID) || h.includes(MOBFIX_ID)) && h.includes('kwH'); };
   const staleWidgets = fs.readdirSync('widgets')
     .filter(f => f.endsWith('.html') && !f.includes('.bak') && !referenced.has(f) && mine(f));
   if (staleWidgets.length) {
@@ -748,6 +751,7 @@ if (!APPLY) { console.log('\nnothing written — re-run with --apply'); process.
 
 /* ── write ── */
 fs.mkdirSync('widgets', { recursive: true });
+if (!fs.existsSync(PHONE_FILE) || fs.readFileSync(PHONE_FILE, 'utf8') !== PHONE_JS) fs.writeFileSync(PHONE_FILE, PHONE_JS);   /* shared with the GAMSAT builder: same bytes */
 for (const b of built) {
   fs.mkdirSync(path.dirname(b.p.file), { recursive: true });
   const wPath = path.join('widgets', b.widgetName);
@@ -776,10 +780,11 @@ for (const b of built) {
   const ok = pg.includes('<base href="/">') && pg.includes(esc(b.TITLE)) && pg.includes(`/widgets/${b.widgetName}`)
     && pg.includes('for-parents?as=parent') && pg.includes('signup?as=teacher') && pg.includes('knowhere-passbar.js?v=7') && !pg.includes('data-pass-days') && pg.includes('data-pass="off"') && pg.includes('data-kw-handoff') && pg.includes('knowhere-passbar.js')
     && pg.includes(`<link rel="canonical" href="${b.p.url}">`)
-    && !/#3AADA0/i.test(wd) && wd.includes('kwMobFix') && wd.includes('kwH') && wd.includes(b.accent);
+    && !/#3AADA0/i.test(wd) && wd.includes(MOBFIX_ID) && !wd.includes(OLD_MOBFIX_ID) && wd.includes(PHONE_TAG) && wd.includes('kwH') && wd.includes(b.accent);
   if (!ok) { console.log(`  ✗ ${b.p.file}`); bad++; }
 }
 check(bad === 0, `${built.length} pages + widgets complete`);
+check(fs.readFileSync(PHONE_FILE, 'utf8') === PHONE_JS, `${PHONE_FILE} is the app's phone layer`);
 const sm = fs.readFileSync('sitemap.xml', 'utf8');
 check((sm.match(/<url>/g) || []).length === (sitemap.match(/<url>/g) || []).length, 'sitemap urls');
 check(built.every(b => sm.includes(b.p.url)), 'every new page is in the sitemap');
