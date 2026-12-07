@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Direct and inverse variation — live knowscape</title><style id="kwMobFix">body{padding-bottom:30px!important;margin-bottom:0!important}hr{display:none!important}.kw-foot{display:none!important}
+@media (max-width:480px){*{min-width:0;overflow-wrap:anywhere}div{flex-wrap:wrap}canvas,svg,img,video{max-width:100%!important;height:auto!important}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;max-width:100%}}
+body>*:last-child{margin-bottom:0!important;padding-bottom:0!important}html,body,body>*{min-height:0!important}
+@media (max-width:640px){h1{font-size:clamp(16px,4.5vw,25px)!important;font-weight:800!important;line-height:1.15!important}}</style></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#0B0D0C;
+  --bg2:#12160F;
+  --acc:#2FA94E;
+  --acc-rgb:47, 169, 78;
+  --ag:rgba(var(--acc-rgb),.7);
+  --ag1:rgba(var(--acc-rgb),.12);
+  --ag2:rgba(var(--acc-rgb),.45);
+  --amb:#FAC775;
+  --ink:#EDEDE8;
+  --ink-dim:#8C9389;
+  --line:#262B26;
+}
+body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#11160F 0%,#0B0D0C 55%);background-color:var(--bg);color:var(--ink);font-family:"Geist",sans-serif;min-height:100vh;padding:40px 16px 0;box-sizing:border-box}
+.dv-wrap{max-width:720px;margin:0 auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.dv-h1{font-family:"Geist",sans-serif;font-weight:800;font-size:clamp(26px,6.5vw,44px);letter-spacing:-0.03em;line-height:1.05;margin:0 0 14px}
+.dv-intro{font-size:15.5px;font-weight:400;color:var(--ink-dim);max-width:58ch;line-height:1.55;margin:0 0 26px}
+.dv-card{background:linear-gradient(180deg,#12160F,#0d100b);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 var(--ag1);margin-bottom:22px}
+.dv-card.sec{border-radius:14px}
+.dv-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dv-label{font-family:"JetBrains Mono",monospace;font-size:13px;text-transform:uppercase;color:var(--ink);letter-spacing:.04em}
+.dv-live{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;color:var(--acc);letter-spacing:.06em}
+.dv-hint{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-dim);margin:6px 0 12px;line-height:1.5}
+.dv-ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.dv-op{font-family:"JetBrains Mono",monospace;font-size:14.5px;padding:10px 6px;border-radius:11px;background:#12160F;border:1px solid var(--line);color:var(--ink-dim);cursor:pointer;transition:all .2s;line-height:1.25}
+.dv-op small{display:block;font-size:10px;letter-spacing:.06em;margin-top:2px;opacity:.8}
+.dv-op.on{background:rgba(var(--acc-rgb),.1);border:1px solid var(--acc);color:var(--acc);box-shadow:0 0 22px rgba(var(--acc-rgb),.18)}
+.dv-canvas-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px var(--ag1)}
+.dv-canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dv-overlay{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:9px 16px;font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--acc);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-formula{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:12px;line-height:1.7}
+.nc{text-transform:none}
+.dv-formula .k{color:var(--acc)}
+.dv-formula .q{color:var(--amb)}
+.dv-formula .d{color:var(--ink-dim)}
+.dv-sliders{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:16px}
+.dv-sl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+.dv-sl-name{font-family:"JetBrains Mono",monospace;font-size:10.5px;text-transform:uppercase;color:var(--ink-dim);letter-spacing:.05em}
+.dv-sl-val{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--acc)}
+.dv-slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;outline:none;margin:8px 0;background:linear-gradient(90deg,var(--acc) var(--fill,0%),#23291f var(--fill,0%))}
+.dv-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:#0B0D0C;border:2px solid var(--acc);box-shadow:0 0 16px var(--ag),0 0 4px var(--ag);transition:box-shadow .15s;cursor:pointer}
+.dv-slider::-webkit-slider-thumb:hover{box-shadow:0 0 24px var(--acc),0 0 8px var(--ag)}
+.dv-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#0B0D0C;border:2px solid var(--acc);box-shadow:0 0 16px var(--ag),0 0 4px var(--ag);transition:box-shadow .15s;cursor:pointer}
+.dv-ticks{position:relative;height:13px;font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--ink-dim)}
+.dv-ticks span{position:absolute;top:0;left:calc(10px + var(--p) * (100% - 20px));transform:translateX(-50%);white-space:nowrap}
+.dv-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.dv-stat-l{font-family:"JetBrains Mono",monospace;font-size:10.5px;text-transform:uppercase;color:var(--ink-dim);letter-spacing:.05em;margin-bottom:4px}
+.dv-stat-v{font-family:"JetBrains Mono",monospace;font-size:24px;font-weight:500}
+.dv-stat-v.a{color:var(--acc)}
+.dv-stat-v.b{color:var(--amb)}
+.dv-toggles{display:flex;gap:10px}
+.dv-tg{flex:1;font-family:"JetBrains Mono",monospace;font-size:14.5px;padding:12px;border-radius:11px;background:#12160F;border:1px solid var(--line);color:var(--ink-dim);cursor:pointer;transition:all .2s}
+.dv-tg.on{background:rgba(var(--acc-rgb),.1);border:1px solid var(--acc);color:var(--acc);box-shadow:0 0 22px rgba(var(--acc-rgb),.18)}
+.dv-drop{border-top:1px solid var(--line);padding-top:16px;margin-top:16px;font-family:"Geist",sans-serif;font-size:14.5px;font-weight:400;line-height:1.65;color:var(--ink)}
+.dv-drop p{margin:0}
+.dv-know{border-left:3px solid var(--acc);padding:16px 18px;background:linear-gradient(90deg,var(--ag1),rgba(0,0,0,0));border-radius:0 12px 12px 0;margin-bottom:0}
+.dv-know-tag{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.dv-know-dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:dvpulse 2.4s ease-in-out infinite}
+.dv-know-tag span{font-family:"JetBrains Mono",monospace;font-size:13px;text-transform:uppercase;letter-spacing:0.15em;color:var(--acc)}
+.dv-know p{font-family:"Geist",sans-serif;font-size:17.4px;font-weight:400;line-height:1.55;color:var(--ink);margin:0}
+@keyframes dvpulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (max-width:520px){.dv-op .w{display:none}.dv-sliders{grid-template-columns:1fr;gap:10px}.dv-overlay{font-size:12px;padding:7px 10px}.dv-op{font-size:13px;padding:9px 4px}.dv-formula{font-size:12px}.dv-stat-v{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.dv-know-dot{animation:none}.dv-op,.dv-tg{transition:none}}
+</style>
+<div class="dv-wrap">
+  <h2 class="sr-only">Interactive graph of y = k x to the power n. Choose a direct or inverse power, set k, and move a point to see what doubling x does to y.</h2>
+  <h1 class="dv-h1">Double x and y can quadruple, or <span style="color:var(--acc);text-shadow:0 0 26px var(--ag2)">quarter</span></h1>
+  <p class="dv-intro">Every variation model is y = kx<sup>n</sup>. The power n decides the shape and what doubling x does to y; k only stretches the curve, and one known pair of values is enough to find it. Pick a power, then change k and x and watch what happens to y.</p>
+
+  <div class="dv-card">
+    <div class="dv-head">
+      <div class="dv-label">Variation explorer</div>
+      <div class="dv-live" id="dvLive">Direct · power 2</div>
+    </div>
+    <div class="dv-hint">Pick a power. Change k to stretch the curve, change x to move point P; Q always sits at 2x.</div>
+    <div class="dv-ops" role="group" aria-label="Choose the power n">
+      <button class="dv-op" data-n="1" type="button">y = kx<small><span class="w">direct · </span>n = 1</small></button>
+      <button class="dv-op on" data-n="2" type="button">y = kx²<small><span class="w">direct · </span>n = 2</small></button>
+      <button class="dv-op" data-n="3" type="button">y = kx³<small><span class="w">direct · </span>n = 3</small></button>
+      <button class="dv-op" data-n="0.5" type="button">y = k√x<small><span class="w">direct · </span>n = ½</small></button>
+      <button class="dv-op" data-n="-1" type="button">y = k/x<small><span class="w">inverse · </span>n = −1</small></button>
+      <button class="dv-op" data-n="-2" type="button">y = k/x²<small><span class="w">inverse · </span>n = −2</small></button>
+    </div>
+    <div class="dv-canvas-wrap">
+      <canvas id="dvCanvas" aria-label="Graph of y equals k x to the n, with point P at x and point Q at 2x"></canvas>
+      <div class="dv-overlay" id="dvOverlay">y = 2x² · double x → y × 4</div>
+    </div>
+    <div class="dv-formula" id="dvFormula"></div>
+    <div class="dv-sliders">
+      <div>
+        <div class="dv-sl-top"><span class="dv-sl-name">Constant <span class="nc">k</span></span><span class="dv-sl-val" id="dvKVal">2</span></div>
+        <input class="dv-slider" id="dvK" type="range" min="0.5" max="6" step="0.5" value="2" aria-label="Constant k">
+        <div class="dv-ticks"><span style="--p:0">0.5</span><span style="--p:0.2727">2</span><span style="--p:0.6364">4</span><span style="--p:1">6</span></div>
+      </div>
+      <div>
+        <div class="dv-sl-top"><span class="dv-sl-name">Point P at <span class="nc">x</span></span><span class="dv-sl-val" id="dvXVal">1.5</span></div>
+        <input class="dv-slider" id="dvX" type="range" min="0.5" max="3" step="0.25" value="1.5" aria-label="x value of point P">
+        <div class="dv-ticks"><span style="--p:0">0.5</span><span style="--p:0.4">1.5</span><span style="--p:0.7">2.25</span><span style="--p:1">3</span></div>
+      </div>
+    </div>
+    <div class="dv-stats">
+      <div><div class="dv-stat-l">Constant <span class="nc">k</span> from P</div><div class="dv-stat-v a" id="dvStatK">2</div></div>
+      <div><div class="dv-stat-l">Double <span class="nc">x</span>, <span class="nc">y</span> becomes</div><div class="dv-stat-v b" id="dvStatR">× 4</div></div>
+    </div>
+  </div>
+
+  <div class="dv-card sec">
+    <div class="dv-toggles" role="group" aria-label="Choose a Knowdrop">
+      <button class="dv-tg on" type="button" data-t="0">Words → model</button>
+      <button class="dv-tg" type="button" data-t="1">Find k, use it</button>
+    </div>
+    <div class="dv-drop"><p id="dvDrop"></p></div>
+  </div>
+
+  <div class="dv-know">
+    <div class="dv-know-tag"><div class="dv-know-dot"></div><span>Know This</span></div>
+    <p>In <span style="color:var(--acc)">y = kxⁿ</span> the power decides the shape, one known pair fixes <span style="color:var(--acc)">the constant k</span>, and doubling x always multiplies y by <span style="color:var(--acc)">2 to the n</span>.</p>
+  </div>
+</div>
+<script>
+(function(){
+  const canvas = document.getElementById("dvCanvas");
+  const ctx = canvas.getContext("2d");
+  const buf = document.createElement("canvas"); const bctx = buf.getContext("2d");
+  const CSS = getComputedStyle(document.documentElement);
+  const ACC = CSS.getPropertyValue("--acc").trim();
+  const RGB = CSS.getPropertyValue("--acc-rgb").trim();
+  const AMB = CSS.getPropertyValue("--amb").trim();
+  const INK = CSS.getPropertyValue("--ink").trim();
+  const DIM = CSS.getPropertyValue("--ink-dim").trim();
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const kIn = document.getElementById("dvK"), xIn = document.getElementById("dvX");
+  const XMAX = 6.5, YMAX = 24;
+  const target = { k: 2, n: 2, x: 1.5 };
+  const cur = { k: 2, n: 2, x: 1.5 };
+  let from = null, t0 = 0, raf = 0, dpr = 1;
+
+  function fmt(v){
+    if (!isFinite(v)) return "∞";
+    const r = Math.round(v * 1000) / 1000;
+    let s = String(r);
+    if (Math.abs(r) >= 1000) s = String(Math.round(r));
+    return s;
+  }
+  function exact(v){ return Math.abs(Math.round(v * 1000) / 1000 - v) < 1e-9; }
+  function powWord(n){
+    if (n === 1) return "x"; if (n === 2) return "x²"; if (n === 3) return "x³";
+    if (n === 0.5) return "√x"; if (n === -1) return "x"; if (n === -2) return "x²";
+    return "x^" + n;
+  }
+  function model(k, n){
+    const ks = fmt(k);
+    if (n < 0) return "y = " + ks + "/" + powWord(n);
+    if (n === 0.5) return "y = " + ks + "√x";
+    return "y = " + ks + powWord(n);
+  }
+  function powVal(x, n){ return n === 0.5 ? Math.sqrt(x) : Math.pow(x, n); }
+  function powText(x, n){
+    if (n === 0.5) return "√" + fmt(x);
+    const m = Math.abs(n);
+    return m === 1 ? fmt(x) : fmt(x) + (m === 2 ? "²" : "³");
+  }
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return; /* f27c: refuse a zero measurement, keep the last good size */
+    canvas.width = Math.max(1, Math.round(rect.width * dpr)); canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    buf.width = canvas.width; buf.height = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw(){
+    const w = canvas.width / dpr, h = canvas.height / dpr;
+    if (w < 2 || h < 2) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(0,0,0,1)"; ctx.fillRect(0, 0, w, h);
+    const small = w < 480;
+    const L = small ? 30 : 42, R = w - (small ? 12 : 22), T = h * 0.08, B = h - (small ? 44 : 52);
+    const X = x => L + (x / XMAX) * (R - L);
+    const Y = y => B - (y / YMAX) * (B - T);
+    const fs = small ? 9 : 11;
+    ctx.font = fs + "px JetBrains Mono, monospace";
+    // grid
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx <= 6; gx++){
+      ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.beginPath(); ctx.moveTo(X(gx), T); ctx.lineTo(X(gx), B); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(String(gx), X(gx), B + 4);
+    }
+    for (let gy = 0; gy <= YMAX; gy += 4){
+      ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.beginPath(); ctx.moveTo(L, Y(gy)); ctx.lineTo(R, Y(gy)); ctx.stroke();
+      ctx.fillStyle = DIM; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(String(gy), L - 5, Y(gy));
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+    ctx.fillStyle = DIM; ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("x", R, B - 3);
+    ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("y", L + 5, T);
+
+    // curve y = k x^n (current, animated)
+    const k = cur.k, n = cur.n;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(L, T - 2, R - L, B - T + 2); ctx.clip();
+    ctx.globalCompositeOperation = "lighter";
+    for (const pass of [[9, 0.12], [4, 0.25], [2.4, 1]]){
+      ctx.lineWidth = pass[0];
+      ctx.strokeStyle = pass[1] === 1 ? ACC : "rgba(" + RGB + "," + pass[1] + ")";
+      ctx.beginPath(); let started = false;
+      const steps = 360;
+      for (let i = 1; i <= steps; i++){
+        const x = (i / steps) * XMAX;
+        let y = k * Math.pow(x, n);
+        if (y > YMAX * 3) { started = false; continue; }
+        const px = X(x), py = Y(y);
+        if (!started){ ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // points P and Q
+    const xp = cur.x, xq = 2 * cur.x;
+    const yp = k * Math.pow(xp, n), yq = k * Math.pow(xq, n);
+    function pt(x, y, col, label){
+      const px = X(x); const off = y > YMAX; const py = off ? T + 6 : Y(y);
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.6; ctx.strokeStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px, B); ctx.lineTo(px, py); ctx.stroke();
+      if (!off){ ctx.beginPath(); ctx.moveTo(L, py); ctx.lineTo(px, py); ctx.stroke(); }
+      ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.5;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, 16);
+      g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = col;
+      if (off){ ctx.beginPath(); ctx.moveTo(px, py - 6); ctx.lineTo(px - 6, py + 4); ctx.lineTo(px + 6, py + 4); ctx.closePath(); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.font = "500 " + (fs + 1) + "px JetBrains Mono, monospace";
+      const txt = label + " (" + fmt(x) + ", " + fmt(y) + ")" + (off ? " ↑" : "");
+      const tw = ctx.measureText(txt).width;
+      let tx = px + 9; if (tx + tw > R - 2) tx = px - 9 - tw;
+      let ty = off ? py + 8 : py - 9;
+      if (ty < T + 4) ty = py + 14;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(tx - 3, ty - fs * 0.75, tw + 6, fs * 1.5);
+      ctx.fillStyle = col; ctx.fillText(txt, tx, ty);
+    }
+    // doubling bracket along x axis
+    const bx1 = X(xp), bx2 = X(xq), by = B - 10;
+    ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(bx1, by + 4); ctx.lineTo(bx1, by); ctx.lineTo(bx2, by); ctx.lineTo(bx2, by + 4); ctx.stroke();
+    ctx.fillStyle = INK; ctx.font = fs + "px JetBrains Mono, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    if (bx2 - bx1 > 70) ctx.fillText("x × 2", (bx1 + bx2) / 2, by - 2);
+    pt(xp, yp, ACC, "P");
+    pt(xq, yq, AMB, "Q");
+
+    // live model label inside canvas
+    ctx.font = "600 " + (small ? 13 : 17) + "px JetBrains Mono, monospace";
+    const onLeft = target.n > 0;
+    const lx = onLeft ? L + (small ? 16 : 26) : R - 4;
+    ctx.textAlign = onLeft ? "left" : "right"; ctx.textBaseline = "top"; ctx.fillStyle = ACC;
+    const lab = model(target.k, target.n);
+    ctx.fillText(lab, lx, T + 2);
+    ctx.font = (small ? 9 : 11) + "px JetBrains Mono, monospace"; ctx.fillStyle = DIM;
+    ctx.fillText(target.n > 0 ? "direct variation" : "inverse variation", lx, T + (small ? 18 : 24));
+
+    // bloom
+    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, buf.width, buf.height);
+    if (canvas.width && canvas.height) bctx.drawImage(canvas, 0, 0);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.38; ctx.filter = "blur(7px)";
+    (buf.width&&buf.height)&&ctx.drawImage(buf, 0, 0, w, h); ctx.restore();
+    // vignette
+    const cx = w / 2, cy = h / 2;
+    const vig = ctx.createRadialGradient(cx, cy, h * 0.28, cx, cy, w * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.52)");
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
+  }
+
+  function step(now){
+    const tt = Math.min((now - t0) / 650, 1);
+    const e = 1 - Math.pow(1 - tt, 3);
+    cur.k = from.k + (target.k - from.k) * e;
+    cur.n = from.n + (target.n - from.n) * e;
+    cur.x = from.x + (target.x - from.x) * e;
+    draw();
+    if (tt < 1) raf = requestAnimationFrame(step);
+    else { raf = 0; cur.k = target.k; cur.n = target.n; cur.x = target.x; draw(); }
+  }
+  function animate(){
+    if (raf) cancelAnimationFrame(raf);
+    if (reduce){ cur.k = target.k; cur.n = target.n; cur.x = target.x; draw(); return; }
+    from = { k: cur.k, n: cur.n, x: cur.x }; t0 = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+
+  function fill(el){ const mn = parseFloat(el.min), mx = parseFloat(el.max); el.style.setProperty("--fill", ((parseFloat(el.value) - mn) / (mx - mn) * 100) + "%"); }
+
+  function updateText(){
+    const k = target.k, n = target.n, x = target.x, x2 = 2 * x;
+    const yp = k * powVal(x, n), yq = k * powVal(x2, n);
+    const pv = powVal(x, n);
+    const kBack = n < 0 ? yp * Math.pow(x, -n) : yp / pv;
+    const ratio = yq / yp;
+    const rStr = (n === 0.5) ? "√2 ≈ " + fmt(ratio) : fmt(ratio);
+    const eqP = exact(yp) ? "=" : "≈", eqQ = exact(yq) ? "=" : "≈";
+    const kWork = n < 0
+      ? "k = y × " + powWord(n) + " = " + fmt(yp) + " × " + powText(x, n)
+      : "k = y ÷ " + powWord(n) + " = " + fmt(yp) + " ÷ " + powText(x, n);
+    const useWork = n < 0
+      ? "y = " + fmt(k) + " ÷ " + powText(x2, n)
+      : "y = " + fmt(k) + " × " + powText(x2, n);
+    document.getElementById("dvFormula").innerHTML =
+      "<span class=\"d\">Known pair P:</span> x = " + fmt(x) + ", y " + eqP + " " + fmt(yp) + " → <span class=\"k\">" + kWork + " " + (exact(yp) ? "=" : "≈") + " " + fmt(kBack) + "</span><br>" +
+      "<span class=\"d\">Use it at Q:</span> x = " + fmt(x2) + " → <span class=\"q\">" + useWork + " " + eqQ + " " + fmt(yq) + "</span>";
+    document.getElementById("dvKVal").textContent = fmt(k);
+    document.getElementById("dvXVal").textContent = fmt(x);
+    document.getElementById("dvStatK").textContent = fmt(kBack);
+    document.getElementById("dvStatR").textContent = "× " + (n === 0.5 ? "1.414" : fmt(ratio));
+    const kind = n > 0 ? "Direct" : "Inverse";
+    const pw = n === 0.5 ? "power ½" : "power " + Math.abs(n);
+    document.getElementById("dvLive").textContent = kind + " · " + pw;
+    const verb = ratio > 1 ? "y × " + rStr : "y × " + rStr + " (y shrinks)";
+    document.getElementById("dvOverlay").textContent = model(k, n) + " · double x → " + verb;
+  }
+
+  document.querySelectorAll(".dv-op").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".dv-op").forEach(function(o){ o.classList.remove("on"); });
+      b.classList.add("on");
+      target.n = parseFloat(b.getAttribute("data-n"));
+      updateText(); animate();
+    });
+  });
+  kIn.addEventListener("input", function(){ target.k = parseFloat(kIn.value); fill(kIn); updateText(); animate(); });
+  xIn.addEventListener("input", function(){ target.x = parseFloat(xIn.value); fill(xIn); updateText(); animate(); });
+
+  const drops = [
+    "Turn the words straight into y = kxⁿ. \"y varies directly as x\" (or \"y is proportional to x\") gives y = kx; \"directly as the square of x\" gives y = kx²; \"directly as the cube\" gives y = kx³; \"directly as the square root\" gives y = k√x. \"y varies inversely as x\" gives y = k/x, and \"inversely as the square of x\" gives y = k/x², which is y = kx⁻². In every model k is a non-zero constant: it is the same number for every pair of values in the situation. A positive power means y grows as x grows; a negative power means y shrinks as x grows, which is what inverse means.",
+    "To find k, substitute one known pair into the model and solve: if y varies as x² and y = 18 when x = 3, then 18 = k × 9, so k = 2 and the model is y = 2x². Then use the model to find other values, either y for a new x or x for a given y (solve 2x² = 50 to get x = 5, taking the positive root for a length or time). Check your model with the doubling test: doubling x multiplies y by 2ⁿ, so ×4 for x², ×8 for x³, ×½ for 1/x and ×¼ for 1/x². In a table of values, y ÷ xⁿ stays equal to k in every model. For inverse variation n is negative, so y ÷ x⁻¹ is y × x and y ÷ x⁻² is y × x²: for y = k/x the product y × x stays constant, and for y = k/x² the product y × x² does. Graphs of direct variation with a positive power pass through the origin, while inverse variation graphs never touch either axis."
+  ];
+  const drop = document.getElementById("dvDrop");
+  document.querySelectorAll(".dv-tg").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".dv-tg").forEach(function(o){ o.classList.remove("on"); });
+      b.classList.add("on");
+      drop.textContent = drops[parseInt(b.getAttribute("data-t"), 10)];
+    });
+  });
+  drop.textContent = drops[0];
+
+  fill(kIn); fill(xIn); updateText();
+  window.addEventListener("resize", resize);
+  resize();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ draw(); });
+})();
+</script>
+<script>/* kwFit: the widget tells the page how tall it is, so the frame fits it (F14: never a viewport min-height inside a frame) */
+(function(){function h(){return Math.ceil(document.documentElement.scrollHeight);}function send(){try{parent.postMessage({kwH:h(),kwId:'g-direct-and-inverse-variation'},'*');}catch(e){}}
+if(window.ResizeObserver){new ResizeObserver(send).observe(document.body);}window.addEventListener('load',send);setTimeout(send,600);setTimeout(send,2000);})();</script></body></html>

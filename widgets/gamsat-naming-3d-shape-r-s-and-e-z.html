@@ -1,0 +1,678 @@
+<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Naming 3D shape: R/S and E/Z — live knowscape</title><style id="kwMobFix">body{padding-bottom:30px!important;margin-bottom:0!important}hr{display:none!important}.kw-foot{display:none!important}
+@media (max-width:480px){*{min-width:0;overflow-wrap:anywhere}div{flex-wrap:wrap}canvas,svg,img,video{max-width:100%!important;height:auto!important}table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;max-width:100%}}
+body>*:last-child{margin-bottom:0!important;padding-bottom:0!important}html,body,body>*{min-height:0!important}
+@media (max-width:640px){h1{font-size:clamp(16px,4.5vw,25px)!important;font-weight:800!important;line-height:1.15!important}}</style></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --bg: #0B0D0C;
+  --bg2: #12160F;
+  --acc: #3E9AD6;
+  --acc-rgb: 62, 154, 214;
+  --ag:  rgba(var(--acc-rgb),.7);
+  --ag1: rgba(var(--acc-rgb),.12);
+  --ag2: rgba(var(--acc-rgb),.45);
+  --amb: #FAC775;
+  --ink: #EDEDE8;
+  --ink-dim: #8C9389;
+  --line: #262B26;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: radial-gradient(120% 80% at 50% -10%, #11160F 0%, #0B0D0C 55%);
+  font-family: 'Geist', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 40px 16px 0;
+  box-sizing: border-box;
+}
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.cip-wrap { max-width: 720px; margin: 0 auto; }
+h1 { font-size: clamp(26px,6.5vw,44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 14px; }
+.intro { font-size: 15.5px; font-weight: 400; color: var(--ink-dim); max-width: 58ch; line-height: 1.55; margin-bottom: 26px; }
+.card {
+  background: linear-gradient(180deg,#12160F,#0d100b);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 var(--ag1);
+  margin-bottom: 18px;
+}
+.card.sec { border-radius: 14px; }
+.cip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.cip-label { font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; color: var(--ink); letter-spacing: .04em; }
+.cip-live { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; color: var(--acc); text-align: right; }
+.cip-hint { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-dim); margin-bottom: 14px; line-height: 1.5; }
+.cip-qt { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; color: var(--ink-dim); letter-spacing: .06em; margin: 0 0 7px; }
+.cip-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.2;
+  padding: 9px 14px; border-radius: 999px;
+  background: #12160F; border: 1px solid var(--line); color: var(--ink-dim);
+  cursor: pointer; transition: background .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+.pill[aria-pressed="true"] {
+  background: rgba(var(--acc-rgb),.1); border: 1px solid var(--acc); color: var(--acc);
+  box-shadow: 0 0 22px rgba(var(--acc-rgb),.18);
+}
+.pill:focus-visible, .act:focus-visible, .kd-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.canvas-wrap {
+  position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden;
+  background: #000; box-shadow: inset 0 0 0 1px var(--ag1);
+}
+.canvas-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.canvas-overlay {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  padding: 9px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px;
+  text-transform: uppercase; color: var(--acc); text-align: center; line-height: 1.35;
+}
+.cip-actrow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 14px 0 4px; }
+.act {
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 10px 16px; border-radius: 999px;
+  background: rgba(var(--acc-rgb),.08); border: 1px solid var(--ag2); color: var(--ink); cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.act:hover { border-color: var(--acc); box-shadow: 0 0 18px rgba(var(--acc-rgb),.2); }
+.act-note { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-dim); }
+.cip-row { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; color: var(--ink-dim); letter-spacing: .05em; }
+.cip-row b { font-weight: 500; font-size: 12px; color: var(--acc); }
+.cip-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 3px; outline: none; cursor: pointer;
+  background: linear-gradient(90deg, var(--acc) var(--fill,0%), #23291f var(--fill,0%)); }
+.cip-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: #0B0D0C; border: 2px solid var(--acc); box-shadow: 0 0 16px var(--ag), 0 0 4px var(--ag); transition: box-shadow .15s; }
+.cip-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #0B0D0C; border: 2px solid var(--acc);
+  box-shadow: 0 0 16px var(--ag), 0 0 4px var(--ag); transition: box-shadow .15s; }
+.cip-slider:hover::-webkit-slider-thumb { box-shadow: 0 0 24px var(--acc), 0 0 8px var(--ag); }
+.cip-slider:hover::-moz-range-thumb { box-shadow: 0 0 24px var(--acc), 0 0 8px var(--ag); }
+.cip-ticks { position: relative; height: 16px; margin: 8px 10px 0; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ink-dim); }
+.cip-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+.stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; color: var(--ink-dim); letter-spacing: .05em; margin-bottom: 4px; }
+.stat-value { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 500; line-height: 1.15; }
+.stat-a { color: var(--acc); }
+.stat-b { color: var(--amb); }
+.ladder { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+.ladder-t { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; color: var(--ink-dim); letter-spacing: .05em; margin-bottom: 8px; }
+.ladder ol { list-style: none; display: grid; gap: 6px; }
+.ladder li { display: flex; gap: 10px; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink); line-height: 1.4; }
+.ladder li i { font-style: normal; flex: 0 0 auto; min-width: 22px; text-align: center; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-dim); font-size: 11px; padding: 1px 6px; }
+.ladder li i.p1 { border-color: var(--acc); color: var(--acc); }
+.ladder li i.p2 { border-color: var(--amb); color: var(--amb); }
+.ladder li i.p3 { border-color: var(--ink); color: var(--ink); }
+.ladder li em { font-style: normal; color: var(--ink-dim); }
+.kd-row { display: flex; gap: 10px; }
+.kd-btn {
+  flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 14.5px; padding: 12px; border-radius: 999px;
+  background: #12160F; border: 1px solid var(--line); color: var(--ink-dim); cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+.kd-btn[aria-pressed="true"] { background: rgba(var(--acc-rgb),.1); border: 1px solid var(--acc); color: var(--acc); box-shadow: 0 0 22px rgba(var(--acc-rgb),.18); }
+.knowdrop { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+.knowdrop p { font-size: 14.5px; font-weight: 400; line-height: 1.65; color: var(--ink); }
+.know-this {
+  border-left: 3px solid var(--acc); padding: 16px 18px;
+  background: linear-gradient(90deg, var(--ag1), rgba(0,0,0,0));
+  border-radius: 0 12px 12px 0; margin-bottom: 0; padding-bottom: 16px;
+}
+.kt-tag { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--acc); }
+.kt-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 8px var(--acc); animation: ktPulse 2.4s ease-in-out infinite; }
+@keyframes ktPulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+.kt-body { font-size: 17.4px; font-weight: 400; line-height: 1.55; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .kt-dot { animation: none; } .pill, .kd-btn, .act { transition: none; } }
+@media (max-width: 480px) { .cip-head { flex-wrap: wrap; } .stat-value { font-size: 20px; } }
+</style>
+
+<div class="cip-wrap">
+  <h2 class="sr-only">Naming 3D shape: an interactive molecule that ranks its groups by CIP priority and reads off R or S at a stereocentre, or E or Z at a double bond, as you turn it or swap two groups.</h2>
+
+  <h1>Turn the molecule any way you like. Its name only changes on a <span style="color:var(--acc);text-shadow:0 0 26px var(--ag2)">swap</span>.</h1>
+  <p class="intro">R/S and E/Z are not about how a molecule happens to be drawn; they name which group sits where in 3D. The CIP rules rank each group by atomic number, then the shape gives a single letter. Turn the molecule and watch the arrow change direction while the letter holds; then swap two groups and watch the letter flip.</p>
+
+  <div class="card" id="cipCard">
+    <div class="cip-head">
+      <div class="cip-label">Naming 3D shape</div>
+      <div class="cip-live" id="cipLive" aria-live="polite">(R)-butan-2-ol</div>
+    </div>
+    <p class="cip-hint">Pick a molecule. Turn it through a full circle, then swap two groups and turn it again.</p>
+
+    <div class="cip-field">
+    <div class="cip-qt" id="modeQ">What kind of shape</div>
+    <div class="cip-pills" role="group" aria-label="Shape type" id="modeGroup">
+      <button type="button" class="pill" data-mode="rs" aria-pressed="true">R/S centre</button>
+      <button type="button" class="pill" data-mode="ez" aria-pressed="false">E/Z bond</button>
+    </div>
+    </div>
+
+    <div class="cip-field">
+    <div class="cip-qt">Molecule</div>
+    <div class="cip-pills" role="group" aria-label="Molecule" id="molGroup">
+      <button type="button" class="pill" data-mol="0" aria-pressed="true">Butan-2-ol</button>
+      <button type="button" class="pill" data-mol="1" aria-pressed="false">Alanine</button>
+      <button type="button" class="pill" data-mol="2" aria-pressed="false">Glyceraldehyde</button>
+    </div>
+    </div>
+
+    <div class="canvas-wrap" id="cipWrap">
+      <canvas id="cipCanvas" role="img" aria-label="A ball-and-stick molecule with each group numbered by CIP priority"></canvas>
+      <div class="canvas-overlay" id="cipOver" aria-live="polite">Arrow looks clockwise · H points away · R</div>
+    </div>
+
+    <div class="cip-actrow">
+      <button type="button" class="act" id="swapBtn">Swap two groups</button>
+      <span class="act-note" id="swapNote">swaps groups 2 and 3</span>
+    </div>
+
+    <div class="cip-row"><span>Turn the molecule</span><b id="angV">30°</b></div>
+    <input type="range" class="cip-slider" id="angS" aria-label="Turn the molecule" min="0" max="360" step="1" value="30">
+    <div class="cip-ticks" aria-hidden="true">
+      <span style="left:0%">0°</span><span style="left:25%">90°</span><span style="left:50%">180°</span><span style="left:75%">270°</span><span style="left:100%">360°</span>
+    </div>
+
+    <div class="stat-row">
+      <div><div class="stat-label">Label</div><div class="stat-value stat-a" id="statA">R</div></div>
+      <div><div class="stat-label" id="statBL">Arrow looks</div><div class="stat-value stat-b" id="statB">Clockwise</div></div>
+    </div>
+
+    <div class="ladder">
+      <div class="ladder-t" id="ladderT">Why this order</div>
+      <ol id="ladder"></ol>
+    </div>
+  </div>
+
+  <div class="card sec">
+    <div class="kd-row" role="group" aria-label="Explanation">
+      <button type="button" class="kd-btn" data-kd="0" aria-pressed="true">Breaking ties</button>
+      <button type="button" class="kd-btn" data-kd="1" aria-pressed="false">Reading shape</button>
+    </div>
+    <div class="knowdrop"><p id="kdText"></p></div>
+  </div>
+
+  <div class="know-this">
+    <div class="kt-tag"><span class="kt-dot"></span><span>Know This</span></div>
+    <p class="kt-body">Rank every group by <span style="color:var(--acc)">atomic number</span>, then read the shape: <span style="color:var(--acc)">clockwise is R</span> with the lowest group pointing away, and at a double bond <span style="color:var(--acc)">same side is Z</span>.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById("cipCanvas");
+  var wrap = document.getElementById("cipWrap");
+  if (!canvas || !wrap) return;
+  var ctx = canvas.getContext("2d");
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var buf = document.createElement("canvas");
+  var bctx = buf.getContext("2d");
+  var CSS = getComputedStyle(document.documentElement);
+  var ACC = CSS.getPropertyValue("--acc").trim();
+  var RGB = CSS.getPropertyValue("--acc-rgb").trim();
+  var AMB = CSS.getPropertyValue("--amb").trim();
+  var INK = CSS.getPropertyValue("--ink").trim();
+  var DIM = CSS.getPropertyValue("--ink-dim").trim();
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var FILTER_OK = (function () {
+    try { var t = document.createElement("canvas").getContext("2d"); if (!("filter" in t)) return false; t.filter = "blur(2px)"; return t.filter === "blur(2px)"; } catch (e) { return false; }
+  })();
+  function acc(a) { return "rgba(" + RGB + "," + a + ")"; }
+
+  /* ---------- molecules ---------- */
+  /* R/S: four slots on a tetrahedron. slot 0 is up; slots 1-3 sit round the bottom at phi = 60, 300, 180 degrees (90, 330, 210 at the starting turn of 30).
+     Each group: label, priority (1 high), and the ladder line that justifies it. */
+  var RS = [
+    { name: "butan-2-ol", btn: "Butan-2-ol",
+      groups: [
+        { t: "OH", p: 1, why: "O, atomic number 8" },
+        { t: "C₂H₅", p: 2, why: "C, then (C, H, H)" },
+        { t: "CH₃", p: 3, why: "C, then (H, H, H)" },
+        { t: "H", p: 4, why: "H, atomic number 1" } ],
+      slot: [0, 1, 2, 3] },
+    { name: "alanine", btn: "Alanine",
+      groups: [
+        { t: "NH₂", p: 1, why: "N, atomic number 7" },
+        { t: "COOH", p: 2, why: "C, then (O, O, O): C=O counts O twice" },
+        { t: "CH₃", p: 3, why: "C, then (H, H, H)" },
+        { t: "H", p: 4, why: "H, atomic number 1" } ],
+      slot: [0, 2, 1, 3] },
+    { name: "glyceraldehyde", btn: "Glyceraldehyde",
+      groups: [
+        { t: "OH", p: 1, why: "O, atomic number 8" },
+        { t: "CHO", p: 2, why: "C, then (O, O, H): C=O counts O twice" },
+        { t: "CH₂OH", p: 3, why: "C, then (O, H, H)" },
+        { t: "H", p: 4, why: "H, atomic number 1" } ],
+      slot: [0, 1, 2, 3] }
+  ];
+  /* E/Z: slots 0 left-top, 1 left-bottom, 2 right-top, 3 right-bottom. hi = which slot index holds the higher group on each carbon,
+     chain = which group on each carbon belongs to the main chain. */
+  var EZ = [
+    { name: "but-2-ene", btn: "But-2-ene",
+      groups: [ { t: "CH₃", c: 0, p: 1 }, { t: "H", c: 0, p: 2 }, { t: "H", c: 1, p: 2 }, { t: "CH₃", c: 1, p: 1 } ],
+      chain: [0, 3],
+      lad: [ ["Left carbon", "CH₃ (C, 6)", "H (1)"], ["Right carbon", "CH₃ (C, 6)", "H (1)"] ] },
+    { name: "2-bromobut-2-ene", btn: "2-Bromobut-2-ene",
+      groups: [ { t: "CH₃", c: 0, p: 2 }, { t: "Br", c: 0, p: 1 }, { t: "CH₃", c: 1, p: 1 }, { t: "H", c: 1, p: 2 } ],
+      chain: [0, 2],
+      lad: [ ["Left carbon", "Br (35)", "CH₃ (C, 6)"], ["Right carbon", "CH₃ (C, 6)", "H (1)"] ] },
+    { name: "3-methylpent-2-ene", btn: "3-Methylpent-2-ene",
+      groups: [ { t: "CH₃", c: 0, p: 1 }, { t: "H", c: 0, p: 2 }, { t: "C₂H₅", c: 1, p: 1 }, { t: "CH₃", c: 1, p: 2 } ],
+      chain: [0, 2],
+      lad: [ ["Left carbon", "CH₃ (C, 6)", "H (1)"], ["Right carbon", "C₂H₅ (C, then C, H, H)", "CH₃ (C, then H, H, H)"] ] }
+  ];
+
+  var state = { mode: "rs", mol: 0, ang: 30, swapped: false, anim: null };
+
+  /* ---------- 3D helpers ---------- */
+  var S89 = Math.sqrt(8 / 9);
+  function rsSlotVec(i) {
+    if (i === 0) return [0, 1, 0];
+    var phi = [0, 60, 300, 180][i] * Math.PI / 180;
+    return [S89 * Math.sin(phi), -1 / 3, S89 * Math.cos(phi)];
+  }
+  function norm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function rotY(v, t) { var c = Math.cos(t), s = Math.sin(t); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; }
+  function rotX(v, t) { var c = Math.cos(t), s = Math.sin(t); return [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c]; }
+  function ease(t) { return 1 - Math.pow(1 - t, 3); }
+
+  /* a swap is two bonds broken and re-made: the pair fades out of its places and fades back in, traded */
+  function fadeOf(t) { return Math.abs(1 - 2 * t); }
+
+  /* model-space positions of the four R/S groups (index = group index), before turning; t = swap progress 0..1 */
+  function rsModel(t) {
+    var m = RS[state.mol], v = [];
+    for (var g = 0; g < 4; g++) v[g] = rsSlotVec(m.slot[g]);
+    if (t >= 0.5) { var a = v[1]; v[1] = v[2]; v[2] = a; }
+    return v;
+  }
+  function rsView(v) {
+    var th = state.ang * Math.PI / 180, tilt = 18 * Math.PI / 180;
+    return v.map(function (p) { return rotX(rotY(p, th), tilt); });
+  }
+  /* the true label: look from the side opposite the lowest group (index 3) */
+  function rsLabel(v) {
+    var n = cross(sub(v[1], v[0]), sub(v[2], v[0]));
+    return dot(n, v[3]) > 0 ? "R" : "S";
+  }
+
+  var EZ_HALF = 0.42, EZ_L = 0.95;
+  function ezSlotVec(i) {
+    var cx = i < 2 ? -EZ_HALF : EZ_HALF;
+    var a = [150, 210, 30, 330][i] * Math.PI / 180;
+    return [cx + EZ_L * Math.cos(a), EZ_L * Math.sin(a), 0];
+  }
+  function ezModel(t) {
+    var v = [];
+    for (var g = 0; g < 4; g++) v[g] = ezSlotVec(g);
+    if (t >= 0.5) { var a = v[2]; v[2] = v[3]; v[3] = a; }
+    return v;
+  }
+  function ezView(p) {
+    var th = state.ang * Math.PI / 180, tilt = 24 * Math.PI / 180;
+    return rotX(rotY(rotX(p, th), tilt), 10 * Math.PI / 180);
+  }
+  function ezSide(v, g) { return v[g][1] >= 0 ? 1 : -1; }
+
+  /* ---------- canvas ---------- */
+  var W = 0, H = 0;
+  function resize() {
+    var r = wrap.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    buf.width = canvas.width; buf.height = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = canvas.width / dpr; H = canvas.height / dpr;
+    draw();
+  }
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function prioCol(p, ez) {
+    if (ez) return p === 1 ? ACC : DIM;
+    return p === 1 ? ACC : p === 2 ? AMB : p === 3 ? INK : DIM;
+  }
+  function drawGroup(x, y, s, label, p, ez, alpha, note, ox, oy) {
+    var fs = Math.max(11, Math.round(13 * s));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = "600 " + fs + "px JetBrains Mono, monospace";
+    var tw = ctx.measureText(label).width, ph = fs + 12, pw = Math.max(ph, tw + 18);
+    var col = prioCol(p, ez);
+    ctx.fillStyle = "rgba(10,12,11,0.92)"; rr(x - pw / 2, y - ph / 2, pw, ph, ph / 2); ctx.fill();
+    ctx.fillStyle = p === 1 ? acc(0.22) : "rgba(255,255,255,0.04)"; ctx.fill();
+    ctx.lineWidth = p === 1 ? 2 : 1.4; ctx.strokeStyle = col; ctx.stroke();
+    ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, x, y + 0.5);
+    /* priority badge */
+    var bx = x + pw / 2 - 2, by = y - ph / 2 + 1, br = 9.5;
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fillStyle = "rgba(10,12,11,0.95)"; ctx.fill();
+    ctx.lineWidth = 1.4; ctx.strokeStyle = col; ctx.stroke();
+    ctx.fillStyle = col; ctx.font = "600 11px JetBrains Mono, monospace"; ctx.fillText(String(p), bx, by + 0.5);
+    if (note) {
+      ctx.font = "500 11px JetBrains Mono, monospace"; ctx.fillStyle = DIM;
+      var ol = Math.hypot(ox || 0, oy || 0) || 1, ux = (ox || 0) / ol, uy = (oy || 0) / ol;
+      if (Math.abs(ux) > 0.6) { ctx.textAlign = ux < 0 ? "right" : "left"; ctx.fillText(note, x + (ux < 0 ? -(pw / 2 + 6) : pw / 2 + 14), y); }
+      else ctx.fillText(note, x, y + (uy < 0 ? -(ph / 2 + 11) : ph / 2 + 11));
+    }
+    ctx.restore();
+  }
+  /* bond from a (atom centre) to b: wedge if the far end points at you, hashes if it points away, a line if it lies in the page */
+  function drawBond(ax, ay, bx, by, z, alpha) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    var dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    if (z > 0.4) {
+      var wd = 7.5;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx + nx * wd, by + ny * wd); ctx.lineTo(bx - nx * wd, by - ny * wd); ctx.closePath();
+      ctx.fillStyle = INK; ctx.fill();
+    } else if (z < -0.4) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      var n = Math.max(5, Math.round(L / 9));
+      for (var i = 1; i <= n; i++) {
+        var f = i / n, hw = 7.5 * f, px = ax + dx * f, py = ay + dy * f;
+        ctx.beginPath(); ctx.moveTo(px + nx * hw, py + ny * hw); ctx.lineTo(px - nx * hw, py - ny * hw); ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function centreAtom(x, y) {
+    ctx.save();
+    var g = ctx.createRadialGradient(x, y, 0, x, y, 30);
+    g.addColorStop(0, acc(0.35)); g.addColorStop(1, acc(0));
+    ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fillStyle = "rgba(10,12,11,0.95)"; ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = ACC; ctx.stroke();
+    ctx.fillStyle = INK; ctx.font = "600 12px JetBrains Mono, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("C", x, y + 0.5);
+  }
+  function arrowHead(x, y, ang, col) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -6); ctx.lineTo(-6, 6); ctx.closePath();
+    ctx.fillStyle = col; ctx.fill(); ctx.restore();
+  }
+
+  var last = { label: "R", apparent: "cw", lowZ: -1 };
+
+  function drawRS(t) {
+    var m = RS[state.mol];
+    var narrow = W < 560;
+    var R = Math.min(W * (narrow ? 0.35 : 0.26), (H - 44) * 0.42);
+    var cx = W / 2, cy = Math.max(H * 0.08 + 22 + R * 1.02, (H - 40) * 0.52);
+    var model = rsModel(t);
+    var fade = fadeOf(t);
+    var v = rsView(model);
+    function P(p) { var s = 1 / (1 - 0.16 * p[2]); return { x: cx + p[0] * R * s, y: cy - p[1] * R * s, s: s, z: p[2] }; }
+    var pts = v.map(P);
+    var settled = !state.anim;
+    /* the arrow 1 -> 2 -> 3 as it looks from where you are */
+    var n = cross(sub(v[1], v[0]), sub(v[2], v[0]));
+    var nz = n[2] / (Math.hypot(n[0], n[1], n[2]) || 1);
+    var lowZ = v[3][2];
+    var edge = Math.abs(nz) < 0.14;
+    var looksCW = nz < 0; /* y-up maths: a negative normal toward you means clockwise on screen */
+
+    var order = [0, 1, 2, 3].sort(function (a, b) { return v[a][2] - v[b][2]; });
+    var back = order.filter(function (g) { return v[g][2] < 0; });
+    var front = order.filter(function (g) { return v[g][2] >= 0; });
+    function one(g) {
+      var q = pts[g], gr = m.groups[g];
+      var al = 0.55 + 0.45 * (q.z + 1) / 2;
+      if (g === 1 || g === 2) al *= fade;
+      if (al < 0.02) return;
+      drawBond(cx, cy, q.x, q.y, q.z, al);
+      var note = null;
+      if (gr.p === 4 && settled) note = edge ? "in the page" : (q.z < 0 ? "points away" : "toward you");
+      drawGroup(q.x, q.y, q.s, gr.t, gr.p, false, Math.min(1, al + 0.2), note, q.x - cx, q.y - cy);
+    }
+    if (settled && !edge) {
+      var p1 = pts[0], p2 = pts[1], p3 = pts[2];
+      var gx = (p1.x + p2.x + p3.x) / 3, gy = (p1.y + p2.y + p3.y) / 3;
+      var a1 = Math.atan2(p1.y - gy, p1.x - gx), a2 = Math.atan2(p2.y - gy, p2.x - gx), a3 = Math.atan2(p3.y - gy, p3.x - gx);
+      var dir = looksCW ? 1 : -1, TAU = Math.PI * 2;
+      var fwd = function (a, b) { var d = (b - a) * dir; d = ((d % TAU) + TAU) % TAU; return d; };
+      var d12 = fwd(a1, a2), d23 = fwd(a2, a3);
+      var rad = R * 0.5;
+      var start = a1 + dir * 0.32, end = a1 + dir * (d12 + d23 - 0.32);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = AMB; ctx.lineWidth = 2.6; ctx.globalAlpha = 0.9; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(gx, gy, rad, start, end, dir < 0); ctx.stroke();
+      ctx.restore();
+      var tx = gx + Math.cos(end) * rad, ty = gy + Math.sin(end) * rad;
+      arrowHead(tx, ty, end + dir * Math.PI / 2, AMB);
+      /* mid tick at group 2 */
+      var mx = gx + Math.cos(a2) * rad, my = gy + Math.sin(a2) * rad;
+      ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI * 2); ctx.fillStyle = AMB; ctx.fill();
+    }
+    back.forEach(one);
+    centreAtom(cx, cy);
+    front.forEach(one);
+
+    var label = rsLabel(model);
+    last = { label: label, apparent: edge ? "edge" : (looksCW ? "cw" : "ccw"), lowZ: lowZ };
+  }
+
+  function drawEZ(t) {
+    var m = EZ[state.mol];
+    var narrow = W < 560;
+    var R = Math.min(W * (narrow ? 0.3 : 0.26), (H - 44) * 0.62);
+    var cx = W / 2, cy = (H - 38) / 2 + 4;
+    var model = ezModel(t);
+    var fade = fadeOf(t);
+    function P(p) { var q = ezView(p), s = 1 / (1 - 0.16 * q[2]); return { x: cx + q[0] * R * s, y: cy - q[1] * R * s, s: s, z: q[2] }; }
+    /* the molecular plane, split by the double-bond axis into two sides */
+    var ext = 1.6, hgt = 0.9;
+    var top = [[-ext, 0, 0], [ext, 0, 0], [ext, hgt, 0], [-ext, hgt, 0]].map(P);
+    var bot = [[-ext, 0, 0], [ext, 0, 0], [ext, -hgt, 0], [-ext, -hgt, 0]].map(P);
+    function poly(ps, fill) { ctx.beginPath(); ps.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+    poly(top, acc(0.09)); poly(bot, "rgba(237,237,232,0.035)");
+    ctx.save(); ctx.setLineDash([5, 6]); ctx.strokeStyle = acc(0.35); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(top[0].x, top[0].y); ctx.lineTo(top[1].x, top[1].y); ctx.stroke(); ctx.restore();
+
+    var CL = P([-EZ_HALF, 0, 0]), CR = P([EZ_HALF, 0, 0]);
+    var pts = model.map(P);
+    var settled = !state.anim;
+    /* double bond: two lines, the second offset within the plane */
+    var bdx = CR.x - CL.x, bdy = CR.y - CL.y, bl = Math.hypot(bdx, bdy) || 1, bnx = -bdy / bl * 4, bny = bdx / bl * 4;
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(CL.x + bnx, CL.y + bny); ctx.lineTo(CR.x + bnx, CR.y + bny); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CL.x - bnx, CL.y - bny); ctx.lineTo(CR.x - bnx, CR.y - bny); ctx.stroke(); ctx.restore();
+
+    var order = [0, 1, 2, 3].sort(function (a, b) { return pts[a].z - pts[b].z; });
+    order.forEach(function (g) {
+      var q = pts[g], c = g >= 2 ? CR : CL, al = (0.6 + 0.4 * (q.z + 1) / 2) * (g >= 2 ? fade : 1);
+      if (al > 0.02) drawBond(c.x, c.y, q.x, q.y, q.z, al);
+    });
+    centreAtom(CL.x, CL.y); centreAtom(CR.x, CR.y);
+
+    var hiL = -1, hiR = -1;
+    m.groups.forEach(function (g, i) { if (g.p === 1) { if (g.c) hiR = i; else hiL = i; } });
+    var sL = ezSide(model, hiL), sR = ezSide(model, hiR);
+    var same = sL === sR;
+    if (settled) {
+      var A = pts[hiL], B = pts[hiR];
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.setLineDash([7, 6]); ctx.strokeStyle = AMB; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.restore();
+    }
+    order.forEach(function (g) {
+      var q = pts[g], gr = m.groups[g], al = (0.75 + 0.25 * (q.z + 1) / 2) * (g >= 2 ? fade : 1);
+      if (al > 0.02) drawGroup(q.x, q.y, q.s, gr.t, gr.p, true, al, null);
+    });
+    if (settled) {
+      var mx = (pts[hiL].x + pts[hiR].x) / 2, my = (pts[hiL].y + pts[hiR].y) / 2;
+      var txt = same ? "same side" : "opposite sides";
+      ctx.save(); ctx.font = "500 11px JetBrains Mono, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      var tw = ctx.measureText(txt).width + 12;
+      var lx = mx, lyy = same ? my : my - 0.3 * R;
+      ctx.fillStyle = "rgba(10,12,11,0.88)"; rr(lx - tw / 2, lyy - 9, tw, 18, 9); ctx.fill();
+      ctx.fillStyle = AMB; ctx.fillText(txt, lx, lyy + 0.5); ctx.restore();
+    }
+    var cL = ezSide(model, m.chain[0]), cR = ezSide(model, m.chain[1]);
+    last = { label: same ? "Z" : "E", chain: cL === cR ? "cis" : "trans", hiL: m.groups[hiL].t, hiR: m.groups[hiR].t };
+  }
+
+  function draw() {
+    if (!W || !H) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "rgba(18,22,15,1)"); bg.addColorStop(1, "rgba(0,0,0,1)");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    /* faint grid so the turning reads as 3D space */
+    ctx.save(); ctx.strokeStyle = "rgba(237,237,232,0.035)"; ctx.lineWidth = 1;
+    var step = Math.max(28, W / 22);
+    for (var gx = (W / 2) % step; gx < W; gx += step) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (var gy = (H / 2) % step; gy < H; gy += step) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    ctx.restore();
+
+    if (state.mode === "rs") drawRS(state.anim ? state.anim.t : (state.swapped ? 1 : 0));
+    else drawEZ(state.anim ? state.anim.t : (state.swapped ? 1 : 0));
+
+    /* bloom */
+    if (FILTER_OK) {
+      bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, buf.width, buf.height);
+      if (canvas.width && canvas.height) bctx.drawImage(canvas, 0, 0);
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.38; ctx.filter = "blur(7px)";
+      (buf.width&&buf.height)&&ctx.drawImage(buf, 0, 0, W, H); ctx.restore();
+    }
+    /* vignette */
+    var vcx = W / 2, vcy = H / 2;
+    var vig = ctx.createRadialGradient(vcx, vcy, H * 0.28, vcx, vcy, W * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.52)");
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+    if (!state.anim) readouts();
+  }
+
+  /* ---------- readouts (all from the model just drawn) ---------- */
+  var elLive = document.getElementById("cipLive"), elOver = document.getElementById("cipOver");
+  var elA = document.getElementById("statA"), elB = document.getElementById("statB"), elBL = document.getElementById("statBL");
+  var elLad = document.getElementById("ladder"), elLadT = document.getElementById("ladderT");
+  var elNote = document.getElementById("swapNote");
+  function readouts() {
+    if (state.mode === "rs") {
+      var m = RS[state.mol], L = last.label;
+      elLive.textContent = "(" + L + ")-" + m.name;
+      elA.textContent = L;
+      elBL.textContent = "Arrow looks";
+      if (last.apparent === "edge") {
+        elB.textContent = "Side-on";
+        elOver.textContent = "H lies in the page · arrow unreadable here · still " + L;
+      } else {
+        var cw = last.apparent === "cw";
+        elB.textContent = cw ? "Clockwise" : "Anticlockwise";
+        if (last.lowZ < 0) elOver.textContent = "Arrow looks " + (cw ? "clockwise" : "anticlockwise") + " · H points away · " + L;
+        else elOver.textContent = "Arrow looks " + (cw ? "clockwise" : "anticlockwise") + " · H toward you · reverse it · " + L;
+      }
+    } else {
+      var e = EZ[state.mol];
+      elLive.textContent = "(" + last.label + ")-" + e.name;
+      elA.textContent = last.label;
+      elBL.textContent = "Main chain";
+      elB.textContent = last.chain;
+      elOver.textContent = "Higher groups " + last.hiL + " and " + last.hiR + " · " + (last.label === "Z" ? "same side · Z" : "opposite sides · E");
+    }
+  }
+  function ladder() {
+    var html = "";
+    if (state.mode === "rs") {
+      elLadT.textContent = "Why this order (first point of difference)";
+      RS[state.mol].groups.forEach(function (g) {
+        html += "<li><i class=\"p" + g.p + "\">" + g.p + "</i><span>" + g.t + " <em>· " + g.why + "</em></span></li>";
+      });
+      elNote.textContent = "trades groups 2 and 3";
+    } else {
+      elLadT.textContent = "Why this order (each carbon on its own)";
+      EZ[state.mol].lad.forEach(function (r) {
+        html += "<li><i class=\"p1\">" + (r[0] === "Left carbon" ? "L" : "R") + "</i><span>" + r[0] + ": " + r[1] + " <em>beats</em> " + r[2] + "</span></li>";
+      });
+      elNote.textContent = "trades the pair on the right carbon";
+    }
+    elLad.innerHTML = html;
+  }
+
+  /* ---------- controls ---------- */
+  var slider = document.getElementById("angS"), angV = document.getElementById("angV");
+  function setFill() { var f = (slider.value - slider.min) / (slider.max - slider.min) * 100; slider.style.setProperty("--fill", f + "%"); }
+  slider.addEventListener("input", function () {
+    state.ang = parseFloat(slider.value) || 0;
+    angV.textContent = Math.round(state.ang) + "°";
+    setFill(); draw();
+  });
+
+  var raf = 0;
+  function runSwap() {
+    if (state.anim) return;
+    state.swapped = !state.swapped;
+    if (reduce) { draw(); return; }
+    var t0 = 0, last0 = 0, dur = 700, el = 0;
+    state.anim = { t: 0 };
+    elOver.textContent = "Swapping two groups";
+    function step(now) {
+      if (!t0) { t0 = now; last0 = now; }
+      el += Math.min(now - last0, 50); last0 = now;
+      var k = Math.min(1, el / dur);
+      state.anim.t = state.swapped ? ease(k) : 1 - ease(k);
+      if (k >= 1) { state.anim = null; cancelAnimationFrame(raf); raf = 0; draw(); return; }
+      draw();
+      raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+  }
+  document.getElementById("swapBtn").addEventListener("click", runSwap);
+
+  function stopAnim() { if (raf) cancelAnimationFrame(raf); raf = 0; state.anim = null; }
+  var molBtns = Array.prototype.slice.call(document.querySelectorAll("#molGroup .pill"));
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll("#modeGroup .pill"));
+  function paintMols() {
+    var list = state.mode === "rs" ? RS : EZ;
+    molBtns.forEach(function (b, i) { b.textContent = list[i].btn; b.setAttribute("aria-pressed", i === state.mol ? "true" : "false"); });
+  }
+  modeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      stopAnim();
+      state.mode = b.getAttribute("data-mode"); state.mol = 0; state.swapped = false;
+      modeBtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      paintMols(); ladder(); draw();
+    });
+  });
+  molBtns.forEach(function (b, i) {
+    b.addEventListener("click", function () {
+      stopAnim();
+      state.mol = i; state.swapped = false;
+      paintMols(); ladder(); draw();
+    });
+  });
+
+  /* ---------- knowdrop ---------- */
+  var KD = [
+    "Start at the atom joined directly to the stereocentre or to the double-bond carbon: the higher atomic number wins outright, so Br beats Cl, O beats N and C beats H. When two groups both attach through carbon, list the three atoms on each of those carbons from highest to lowest and compare them pair by pair until one set wins. That is why ethyl (C, H, H) beats methyl (H, H, H), and why CH₂OH (O, H, H) beats a long propyl chain (C, H, H): one early oxygen outranks any number of later carbons. A double bond counts its partner atom twice, so an aldehyde CHO reads as (O, O, H) and beats CH₂OH. Only when everything else ties does mass decide, which is how deuterium outranks ordinary hydrogen.",
+    "A wedge points toward you, a hashed wedge points away, and a plain line lies in the page. The steering-wheel rule only works with the lowest-priority group pointing away, so when it sits on a hashed bond you read 1 → 2 → 3 straight off; when it sits on a wedge you read the arrow and then reverse the letter. At a double bond there is no lowest group to hide: rank the pair on each carbon on its own, then ask whether the two winners share a side (Z, zusammen) or sit across the bond (E, entgegen). Cis and trans describe the carbon chain, so they can disagree with E and Z, as 2-bromobut-2-ene shows. Neither letter predicts which way a compound turns polarised light: that (+) or (−) sign is measured, never read off a drawing."
+  ];
+  var kdBtns = Array.prototype.slice.call(document.querySelectorAll(".kd-btn"));
+  var kdText = document.getElementById("kdText");
+  kdBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = parseInt(b.getAttribute("data-kd"), 10) || 0;
+      kdBtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      kdText.textContent = KD[k];
+    });
+  });
+  kdText.textContent = KD[0];
+
+  /* ---------- start ---------- */
+  setFill(); paintMols(); ladder();
+  if (window.ResizeObserver) { try { new ResizeObserver(function () { resize(); }).observe(wrap); } catch (e) {} }
+  window.addEventListener("resize", resize);
+  resize();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(); });
+})();
+</script>
+<script>/* kwFit: the widget tells the page how tall it is, so the frame fits it (F14: never a viewport min-height inside a frame) */
+(function(){function h(){return Math.ceil(document.documentElement.scrollHeight);}function send(){try{parent.postMessage({kwH:h(),kwId:'g-naming-3d-shape-r-s-and-e-z'},'*');}catch(e){}}
+if(window.ResizeObserver){new ResizeObserver(send).observe(document.body);}window.addEventListener('load',send);setTimeout(send,600);setTimeout(send,2000);})();</script></body></html>
