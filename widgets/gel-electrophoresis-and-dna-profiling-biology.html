@@ -203,6 +203,18 @@ canvas {
   padding: 0 4px;
 }
 
+.run-btn {
+  margin-top: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 9px 16px;
+  border-radius: 11px;
+  background: rgba(90,173,212,.1);
+  border: 1px solid var(--acc);
+  color: var(--acc);
+  cursor: pointer;
+}
+
 .stat-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -344,6 +356,7 @@ canvas {
         <span>150V</span>
         <span>250V</span>
       </div>
+      <button class="run-btn" id="runAgain" type="button">▶ Run again</button>
     </div>
 
     <div class="stat-row">
@@ -353,7 +366,7 @@ canvas {
       </div>
       <div class="stat">
         <div class="stat-label">Separation</div>
-        <div class="stat-value" style="color:var(--amb)" id="sepValue">0 px</div>
+        <div class="stat-value" style="color:var(--amb)" id="sepValue">0% of gel</div>
       </div>
     </div>
   </div>
@@ -543,8 +556,8 @@ function draw(now = performance.now()) {
   });
   ctx.restore();
 
-  // Separation readout: on-screen gap between the 300 bp and 2000 bp bands
-  sepValue.textContent = Math.round(fragments[5].y - fragments[0].y) + ' px';
+  // Separation readout: gap between the 300 bp and 2000 bp bands as a share of the gel run (start line to + line), same at every width
+  sepValue.textContent = Math.round((fragments[5].y - fragments[0].y) / (h - 65 - wellY) * 100) + "% of gel";
 
   // Bloom effect
   bctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -585,6 +598,8 @@ voltageSlider.addEventListener('input', (e) => {
   canvasOverlay.textContent = `${voltage}V APPLIED — ${speedDesc} SEPARATION`;
 });
 
+document.getElementById('runAgain').addEventListener('click', () => { run = 0; });
+
 toggleBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     toggleBtns.forEach(b => b.classList.remove('active'));
@@ -594,7 +609,7 @@ toggleBtns.forEach(btn => {
     if (mode === 'forensic') {
       knowdrop.textContent = "DNA profiling in forensic science exploits short tandem repeats (STRs) — highly variable non-coding regions where individuals possess different numbers of repeated sequences at specific loci. Crime scene samples are amplified using PCR targeting multiple STR loci simultaneously, then separated by electrophoresis to generate a unique banding pattern. Each band represents one allele inherited from a parent at that locus. When comparing a suspect's profile to crime scene DNA, forensic analysts look for matching alleles at 13-20 different loci. The probability of two unrelated individuals sharing identical alleles at all tested loci is astronomically low — often less than one in several billion — making DNA profiling one of the most reliable forensic identification methods available.";
     } else {
-      knowdrop.textContent = "Paternity testing relies on Mendelian inheritance of STR alleles — each child inherits exactly one allele from each biological parent at every locus tested. A DNA profile compares the child's banding pattern to the alleged father's profile across 15-20 STR loci. For each locus, the child must share at least one band with the biological father, since they inherited one copy from him. If the alleged father's profile shows no matching bands at even a single locus, paternity is definitively excluded. Conversely, if the child shares bands with the alleged father at all tested loci, and those shared bands are sufficiently rare in the population, the probability of paternity typically exceeds 99.99%, providing near-certain confirmation of biological fatherhood.";
+      knowdrop.textContent = "Paternity testing relies on Mendelian inheritance of STR alleles — each child inherits exactly one allele from each biological parent at every locus tested. A DNA profile compares the child's banding pattern to the alleged father's profile across 15-20 STR loci. For each locus, the child must share at least one band with the biological father, since they inherited one copy from him. If the alleged father's profile shows no matching bands at several loci, paternity is excluded. Conversely, if the child shares bands with the alleged father at all tested loci, and those shared bands are sufficiently rare in the population, the probability of paternity typically exceeds 99.99%, providing near-certain confirmation of biological fatherhood.";
     }
   });
 });

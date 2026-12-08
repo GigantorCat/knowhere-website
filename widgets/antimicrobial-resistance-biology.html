@@ -435,12 +435,15 @@ let time = 0;
 function resize() {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return; /* f23: refuse a zero measurement, keep the last good size */
+  const oldW = canvas.width / dpr, oldH = canvas.height / dpr;
   canvas.width = Math.round(rect.width * dpr);
   canvas.height = Math.round(rect.height * dpr);
   buf.width = canvas.width;
   buf.height = canvas.height;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  initCells();
+  /* a resize keeps the dish: seed it once, then just stretch cell positions to the new size */
+  if (cells.length === 0) initCells();
+  else cells.forEach(c => { c.x *= rect.width / oldW; c.y *= rect.height / oldH; });
 }
 
 function initCells() {

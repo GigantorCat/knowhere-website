@@ -186,7 +186,7 @@ body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#11160F 0%,#0B0D0C
     }
   };
   const RULE_NAME = { prod: "product rule", quot: "quotient rule", chain: "chain rule", combo: "product and chain rules" };
-  const S = { ex: "prod", x: 0.5, guess: null };
+  const S = { ex: "prod", x: 0.5, guess: null, lo: 0.5, hi: 0.5 };   /* lo, hi: the stretch of x the point has travelled */
   const solved = () => S.guess === EX[S.ex].rule;
   const XR = [-1.25, 1.25];
   const chord = x => { const e = EX[S.ex]; return (e.h(x + 0.001) - e.h(x - 0.001)) / 0.002; };
@@ -245,7 +245,9 @@ body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#11160F 0%,#0B0D0C
     ctx.save(); ctx.beginPath(); ctx.rect(G.L, G.T, G.R - G.L, G.B - G.T); ctx.clip();
     function curve(f, style, width, dash){
       ctx.strokeStyle = style; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath();
-      xs.forEach((x, i) => { const px = X(x), py = Y(f(x)); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+      /* on a pair laptop (the call it. view marks the page kw-pair) the curves show only where the point has been */
+      const pts = document.documentElement.classList.contains("kw-pair") ? xs.filter(x => x >= S.lo - 1e-9 && x <= S.hi + 1e-9).concat(S.lo === S.hi ? [S.lo + 0.01] : []) : xs;
+      pts.forEach((x, i) => { const px = X(x), py = Y(f(x)); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
       ctx.stroke(); ctx.setLineDash([]);
     }
     e.parts.forEach(p => curve(p.f, p.col === "amb" ? "rgba(250,199,117,0.8)" : "rgba(237,237,232,0.45)", 1.6, [6, 5]));
@@ -344,7 +346,7 @@ body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#11160F 0%,#0B0D0C
   ruleGroup.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { press(ruleGroup, b); S.guess = b.dataset.rule; render(); }));
   const xs = document.getElementById("xs");
   function setFill(el){ el.style.setProperty("--fill", ((+el.value - +el.min) / (+el.max - +el.min) * 100) + "%"); }
-  xs.addEventListener("input", () => { S.x = Math.round(+xs.value * 100) / 100; setFill(xs); readout(); draw(); });
+  xs.addEventListener("input", () => { S.x = Math.round(+xs.value * 100) / 100; S.lo = Math.min(S.lo, S.x); S.hi = Math.max(S.hi, S.x); setFill(xs); readout(); draw(); });
   root.querySelectorAll(".ticks").forEach(t => {
     const mn = +t.dataset.min, mx = +t.dataset.max;
     t.dataset.vals.split(",").forEach(v => { const s = document.createElement("span"); s.textContent = fmt(+v); s.style.left = ((+v - mn) / (mx - mn) * 100) + "%"; t.appendChild(s); });

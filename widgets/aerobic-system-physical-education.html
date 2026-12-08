@@ -377,7 +377,7 @@ canvas {
   
   <div class="know-this">
     <div class="know-this-tag">Know This</div>
-    <div class="know-this-body">The aerobic system <span style="color:var(--acc)">becomes predominant after 2 minutes</span> and sustains low to moderate intensity exercise indefinitely, producing <span style="color:var(--acc)">38 ATP per glucose molecule</span> compared to 2 ATP from glycolysis alone while utilising <span style="color:var(--acc)">carbohydrates and fats as fuel</span> with protein contributing minimally during prolonged exercise.</div>
+    <div class="know-this-body">The aerobic system <span style="color:var(--acc)">takes the lead at about 75 seconds</span> and sustains low to moderate intensity exercise indefinitely, producing <span style="color:var(--acc)">38 ATP per glucose molecule</span> compared to 2 ATP from glycolysis alone while utilising <span style="color:var(--acc)">carbohydrates and fats as fuel</span> with protein contributing minimally during prolonged exercise.</div>
   </div>
   
   <div class="footer">
@@ -428,25 +428,15 @@ function updateSlider() {
     timeDisplay.textContent = mins + 'min ' + (secs > 0 ? secs + 's' : '');
   }
   
-  // System dominance logic
-  let dominant = 'ATP-PC';
-  if (seconds >= 120) {
-    dominant = 'AEROBIC';
-  } else if (seconds >= 9) {
-    dominant = 'GLYCOLYTIC';
-  }
+  // System dominance: whichever system supplies the most ATP right now (same model as The Three Energy Systems)
+  const c = getSystemContributions(seconds);
+  let dominant = "ATP-PC";
+  if (c.aer >= c.gly && c.aer >= c.pc) dominant = "AEROBIC";
+  else if (c.gly > c.pc) dominant = "GLYCOLYTIC";
   dominantTag.textContent = dominant;
   
   // Aerobic contribution percentage
-  let aerobic = 0;
-  if (seconds < 10) {
-    aerobic = 0;
-  } else if (seconds < 120) {
-    aerobic = ((seconds - 10) / 110) * 50;
-  } else {
-    aerobic = 50 + ((seconds - 120) / 480) * 48;
-    if (aerobic > 98) aerobic = 98;
-  }
+  const aerobic = c.aer;
   aerobicPercent.textContent = Math.round(aerobic) + '%';
   
   // ATP yield per fuel molecule for the dominant system
@@ -454,23 +444,16 @@ function updateSlider() {
 }
 
 function getSystemContributions(t) {
-  // t in seconds
-  if (t < 10) {
-    const pc = 100 - (t / 10) * 60;
-    const gly = (t / 10) * 60;
-    return { pc, gly, aer: 0 };
-  } else if (t < 120) {
-    const progress = (t - 10) / 110;
-    const pc = 40 * (1 - progress);
-    const gly = 60 - progress * 10;
-    const aer = progress * 50;
-    return { pc, gly, aer };
-  } else {
-    const progress = Math.min((t - 120) / 480, 1);
-    const aer = 50 + progress * 48;
-    const gly = 50 - progress * 48;
-    return { pc: 0, gly, aer };
+  // t in seconds; all three systems run from the start, aerobic overtakes glycolysis at about 75 s (Gastin 2001)
+  if (t <= 10) {
+    return { pc: 100 - (t / 10) * 60, gly: (t / 10) * 40, aer: (t / 10) * 20 };
+  } else if (t <= 60) {
+    return { pc: 40 - ((t - 10) / 50) * 31, gly: 40 + ((t - 10) / 50) * 12, aer: 20 + ((t - 10) / 50) * 19 };
+  } else if (t <= 120) {
+    return { pc: 9 - ((t - 60) / 60) * 7, gly: 52 - ((t - 60) / 60) * 22, aer: 39 + ((t - 60) / 60) * 29 };
   }
+  const fade = Math.min((t - 120) / 180, 1);
+  return { pc: 2 - fade * 2, gly: 30 - fade * 15, aer: 68 + fade * 17 };
 }
 
 function draw() {

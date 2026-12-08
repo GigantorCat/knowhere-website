@@ -133,8 +133,8 @@ h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-
 
     <div class="q">Which test fits?</div>
     <div class="pills" role="group" aria-label="Fitness test to compare" id="testGroup">
-      <button class="pill" type="button" data-id="beep" aria-pressed="true">Beep test</button>
-      <button class="pill" type="button" data-id="yoyo" aria-pressed="false">Yo-Yo IR1</button>
+      <button class="pill" type="button" data-id="beep" aria-pressed="false">Beep test</button>
+      <button class="pill" type="button" data-id="yoyo" aria-pressed="true">Yo-Yo IR1</button>
       <button class="pill" type="button" data-id="vj" aria-pressed="false">Vertical jump</button>
       <button class="pill" type="button" data-id="lab" aria-pressed="false">Lab VO₂ max</button>
     </div>
@@ -248,7 +248,7 @@ function testSegs(t,n){
 }
 
 // state
-let cur=DATA[0], prev=null, W=6, curTest=TESTS.beep, curStats=stats(cur,W), prevStats=null, curFit="partial";
+let cur=DATA[0], prev=null, W=6, curTest=TESTS.yoyo, curStats=stats(cur,W), prevStats=null, curFit=fit(curStats,TESTS.yoyo);
 let anim=1, animStart=0, raf=0;
 
 // canvas
@@ -382,9 +382,9 @@ function updateReadouts(){
   demChips.innerHTML=html;
   const sp=sportPattern(curStats), t=curTest, kind=t.direct?"direct laboratory":"indirect field";
   let v;
-  if(curFit==="good") v=`${t.name} is a ${kind} measure of ${t.component}, which this data names as a demand, and its protocol (${t.pattLong}) resembles the player's pattern (${sp}).`;
-  else if(curFit==="partial") v=`${t.name} is a ${kind} measure of ${t.component}, a demand this data shows, but its protocol (${t.pattLong}) does not look like the player's pattern (${sp}), so the score describes a work pattern the player does not use.`;
-  else v=`${t.name} is a ${kind} measure of ${t.component}. This data points to ${dem.join(" and ")} instead (${sp}), so a result here would not describe what this player needs.`;
+  if(curFit==="good") v=`${t.name} is ${t.direct?"a":"an"} ${kind} measure of ${t.component}, which this data names as a demand, and its protocol (${t.pattLong}) resembles the player's pattern (${sp}).`;
+  else if(curFit==="partial") v=`${t.name} is ${t.direct?"a":"an"} ${kind} measure of ${t.component}, a demand this data shows, but its protocol (${t.pattLong}) does not look like the player's pattern (${sp}), so the score describes a work pattern the player does not use.`;
+  else v=`${t.name} is ${t.direct?"a":"an"} ${kind} measure of ${t.component}. This data points to ${dem.join(" and ")} instead (${sp}), so a result here would not describe what this player needs.`;
   verdict.innerHTML="<span class=\"fit fit-"+curFit+"\">"+curFit+" fit</span>"+esc(v);
 }
 

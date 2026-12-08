@@ -327,13 +327,14 @@ canvas{
     <div class="toggle-buttons">
       <button class="toggle-btn active" id="modeBoth">Both sides</button>
       <button class="toggle-btn" id="modeLeft">Left side only</button>
+      <button class="toggle-btn" id="modeDiv">÷ 2 first</button>
     </div>
 
     <input aria-label="Solving step" type="range" class="eq-slider" id="xSlider" min="0" max="2" step="1" value="0">
     <div class="tick-labels">
       <span>Start</span>
-      <span>− 3</span>
-      <span>÷ 2</span>
+      <span>Step 1</span>
+      <span>Step 2</span>
     </div>
 
     <div class="stat-row">
@@ -399,7 +400,13 @@ const STEPS_ONE = [
   { xs: A, units: 0, right: C, action: "Take " + B + " from the left only", removed: { left: B } },
   { xs: 1, units: 0, right: C, action: "Halve the left only", removed: { leftX: A - 1 } }
 ];
-let oneSide = false;
+/* The nearest-first slip: halve the 2x and the 9 before touching the + 3, so the + 3 never gets halved */
+const STEPS_DIV = [
+  STEPS[0],
+  { xs: 1, units: B, right: C / A, action: "Halve the 2x and the 9", removed: { leftX: A - 1, right: C - C / A } },
+  { xs: 1, units: 0, right: C / A - B, action: "Take " + B + " from both sides", removed: { left: B, right: B } }
+];
+let oneSide = false, divFirst = false;
 
 function eqText(st) {
   const left = (st.xs === 1 ? "x" : st.xs + "x") + (st.units ? " + " + st.units : "");
@@ -464,7 +471,7 @@ function draw() {
   shown += (target - shown) * 0.18;
   if (Math.abs(target - shown) < 0.002) shown = target;
   const idx = Math.round(shown);
-  const st = (oneSide ? STEPS_ONE : STEPS)[idx];
+  const st = (divFirst ? STEPS_DIV : oneSide ? STEPS_ONE : STEPS)[idx];
   const fade = 1 - Math.min(1, Math.abs(shown - idx) * 2);
 
   ctx.fillStyle = "#000";
@@ -551,7 +558,7 @@ function draw() {
 
 function update() {
   const k = parseInt(slider.value, 10);
-  const st = (oneSide ? STEPS_ONE : STEPS)[k];
+  const st = (divFirst ? STEPS_DIV : oneSide ? STEPS_ONE : STEPS)[k];
   const leftVal = st.xs * SOLUTION + st.units;
   const level = Math.abs(leftVal - st.right) < 1e-9;
   xValue.textContent = eqText(st);
@@ -565,14 +572,17 @@ slider.addEventListener("input", update);
 
 const modeBoth = document.getElementById("modeBoth");
 const modeLeft = document.getElementById("modeLeft");
-function setMode(one) {
-  oneSide = one;
-  modeBoth.classList.toggle("active", !one);
+const modeDiv = document.getElementById("modeDiv");
+function setMode(one, div) {
+  oneSide = one; divFirst = !!div;
+  modeBoth.classList.toggle("active", !one && !div);
   modeLeft.classList.toggle("active", one);
+  modeDiv.classList.toggle("active", !!div);
   update();
 }
 modeBoth.addEventListener("click", () => setMode(false));
 modeLeft.addEventListener("click", () => setMode(true));
+modeDiv.addEventListener("click", () => setMode(false, true));
 
 const toggleBtns = document.querySelectorAll(".toggle-card .toggle-btn");
 const knowdropContent = {

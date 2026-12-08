@@ -368,6 +368,16 @@ canvas {
       </div>
     </div>
 
+    <div class="slider-row">
+      <div class="slider-label">Measurement noise</div>
+      <input type="range" min="0" max="100" value="10" class="vr-slider" id="noiseSlider" aria-label="Measurement noise">
+      <div class="tick-labels">
+        <span>None</span>
+        <span>Some</span>
+        <span>Lots</span>
+      </div>
+    </div>
+
     <div class="stat-row">
       <div class="stat">
         <div class="stat-label">Internal validity</div>
@@ -409,6 +419,7 @@ const liveTag = document.getElementById('liveTag');
 const canvasOverlay = document.getElementById('canvasOverlay');
 const validityStat = document.getElementById('validityStat');
 const reliabilityStat = document.getElementById('reliabilityStat');
+const noiseSlider = document.getElementById('noiseSlider');   /* 16 Oct: reliability comes from random scatter only, never from the confound */
 const toggleBtns = document.querySelectorAll('.toggle-btn');
 const knowdropText = document.getElementById('knowdropText');
 
@@ -417,6 +428,7 @@ const buf = document.createElement('canvas');
 const bctx = buf.getContext('2d');
 
 let confoundStrength = 0.2;
+let noiseLevel = 0.1;
 let time = 0;
 
 const knowdropContent = {
@@ -442,6 +454,9 @@ function updateSlider() {
   
   const validity = Math.round(95 - pct * 70);
   validityStat.textContent = validity + '%';
+  noiseLevel = noiseSlider.value / 100;
+  noiseSlider.style.setProperty('--fill', noiseSlider.value + '%');
+  reliabilityStat.textContent = Math.round(98 - noiseLevel * 60) + '%';
   
   if (pct < 0.33) {
     liveTag.textContent = 'Confounds: low';
@@ -465,6 +480,7 @@ toggleBtns.forEach(btn => {
 });
 
 slider.addEventListener('input', updateSlider);
+noiseSlider.addEventListener('input', updateSlider);
 
 // Particle system for causal paths
 const particles = [];
@@ -581,9 +597,9 @@ function draw() {
     if (p.isMain) {
       // Main IV→DV path
       startX = ivX;
-      startY = cy + p.offset * h;
+      startY = cy + p.offset * h * (0.72 + noiseLevel * 2.78);   /* scatter widens with measurement noise */
       endX = dvX;
-      endY = cy + p.offset * h;
+      endY = cy + p.offset * h * (0.72 + noiseLevel * 2.78);
       color = '106,96,212';
       alpha = (1 - confoundStrength * 0.6) * 0.7;
     } else {

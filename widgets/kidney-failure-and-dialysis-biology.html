@@ -213,7 +213,7 @@ canvas {
 
 .stat-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 16px;
   border-top: 1px solid var(--line);
   padding-top: 16px;
@@ -236,6 +236,10 @@ canvas {
   font-family: 'JetBrains Mono', monospace;
   font-size: 24px;
   font-weight: 500;
+}
+
+@media (max-width: 420px) {
+  .stat-value { font-size: 19px; }
 }
 
 .stat-value.acc {
@@ -385,6 +389,10 @@ canvas {
       <div class="stat">
         <div class="stat-label">Haemodialysis a week</div>
         <div class="stat-value amb" id="hours-stat">None</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Waste in blood</div>
+        <div class="stat-value amb" id="waste-stat">×1.0</div>
       </div>
     </div>
   </div>
@@ -607,7 +615,7 @@ function drawDialysis(x0, W, H){
   label("DIFFUSION (+ WATER PULLED OFF)", X(0.5), Y(0.78), "rgba(" + RGB + "," + (0.35 + 0.6 * on) + ")", fs);
   label("no reabsorption · no secretion", X(0.5), Y(0.78) + fs * 1.4, "rgba(" + INK_RGB + "," + (0.3 + 0.35 * on) + ")", fs - 1);
   label("no hormones", X(0.5), Y(0.78) + fs * 2.6, "rgba(" + INK_RGB + "," + (0.3 + 0.35 * on) + ")", fs - 1);
-  if (!onDialysis()) label("NOT NEEDED ABOVE ~15%", X(0.5), Y(0.2), "rgba(" + INK_RGB + ",0.55)", fs);
+  if (!onDialysis()) { if (kidneyFunc < 20) label("NOT NEEDED ABOVE ~15%", X(0.5), Y(0.2), "rgba(" + INK_RGB + ",0.55)", fs); }
   else label("about 3 sessions a week", X(0.5), Y(0.2), "rgba(" + AMB_RGB + ",0.8)", fs);
   /* waste diffuses down its gradient into dialysate; cells stay in the blood; nothing comes back */
   dial.forEach(p => {
@@ -635,6 +643,7 @@ function updateUI(){
   else overlay.textContent = "Kidney failure · dialysis or a transplant";
   funcStat.textContent = Math.round(kidneyFunc) + "%";
   hoursStat.textContent = onDialysis() ? "12–15 h" : "None";
+  document.getElementById("waste-stat").textContent = "×" + (100 / Math.max(kidneyFunc, 5)).toFixed(1);
 }
 
 slider.addEventListener("input", (e) => {

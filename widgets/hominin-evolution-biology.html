@@ -201,7 +201,9 @@ h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-
     // species range bars
     ctx.lineCap="round";
     SP.forEach(sp=>{
-      const x0=xOf(sp.t0), x1=xOf(sp.t1), y0=yFor(sp,sp.t0), y1=yFor(sp,sp.t1);
+      if(t>sp.t0+1e-9) return;
+      const te=Math.max(sp.t1,t);
+      const x0=xOf(sp.t0), x1=xOf(te), y0=yFor(sp,sp.t0), y1=yFor(sp,te);
       if(isAlive(sp)){
         ctx.save(); ctx.globalCompositeOperation="lighter";
         ctx.strokeStyle="rgba("+RGB+",0.16)"; ctx.lineWidth=12; line(x0,y0,x1,y1);
@@ -256,10 +258,11 @@ h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-
     // species names with collision dodging
     const labs=[];
     SP.forEach(sp=>{
+      if(t>sp.t0+1e-9) return;
       const tw=ctx.measureText(sp.name).width;
       let align, ax, x0, x1, tt;
       if(xOf(sp.t0)+4+tw<=PL+PW-2){ align="left"; tt=sp.t0; ax=xOf(tt)+1; x0=ax; x1=ax+tw; }
-      else { align="right"; tt=sp.t1; ax=xOf(tt)-1; x1=ax; x0=ax-tw; }
+      else { align="right"; tt=Math.max(sp.t1,t); ax=xOf(tt)-1; x1=ax; x0=ax-tw; }
       const ay=yFor(sp,tt);
       const below=(m>0.5?(sp.posL||sp.pos):sp.pos)==="below"; const top=below?ay+(m>0.5&&sp.posL?16:7):ay-fs-7;
       labs.push({text:sp.name,align,x:ax,x0,x1,y0:top,y:top,h:fs,ax,ay,alive:isAlive(sp)});
