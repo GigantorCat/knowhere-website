@@ -18,13 +18,17 @@
    in the app repo are opened read-only and never written.                                                */
 import fs from 'node:fs';
 import path from 'node:path';
-import { VCAA_LINE } from './vcaa-ack.mjs';
-import { phoneLayer, PHONE_FILE, MOBFIX_ID, OLD_MOBFIX_ID } from './phone-layer.mjs';   /* the app's phone layer (7 Dec 2026) */   /* the VCAA acknowledgement, VCE pages only (11 Oct 2026) */
+import { VCAA_LINE } from './vcaa-ack.mjs';   /* the VCAA acknowledgement, VCE pages only (11 Oct 2026) */
+import { phoneLayer, PHONE_FILE, MOBFIX_ID, OLD_MOBFIX_ID } from './phone-layer.mjs';   /* the app's phone layer (7 Dec 2026) */
 
 const APPLY = process.argv.includes('--apply');
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
 /* --only rebuilds the sitemap from a partial set — it is a dry-run lens, never a write mode */
 if (ONLY && process.argv.includes('--apply')) { console.error('✗ --only is dry-run only (it would trim the sitemap)'); process.exit(1); }
+/* --widgets-only (8 Dec 2026): refresh widgets/<slug>-<subject>.html from the app's current widget store and nothing
+   else: no page, no sitemap. Pages have since been edited by other scripts (pass bar, hub links), so a full --apply is
+   not a refresh. Lists the widgets that would change; with --apply writes just those, backed up, read back. */
+const WIDGETS_ONLY = process.argv.includes('--widgets-only');
 const ROOT = process.cwd();
 const APP = process.env.KW_APP ? path.resolve(process.env.KW_APP) : path.join(ROOT, '..', '..', 'Backend', 'knowhereApp');
 const FLAT = path.join(APP, 'widgets-cache', 'concepts');
@@ -747,6 +751,24 @@ console.log(`\nsitemap: ${(sitemap.match(/<url>/g) || []).length} urls (${onDisk
 
 { const same = built.filter(b => fs.existsSync(b.p.file) && fs.readFileSync(b.p.file, 'utf8') === b.html).length;
   console.log(`pages identical to disk: ${same}/${built.length}${same < built.length ? ' — the rest would change on --apply' : ''}`); }
+if (WIDGETS_ONLY) {
+  const changed = built.filter(b => { const w = path.join('widgets', b.widgetName); return !fs.existsSync(w) || fs.readFileSync(w, 'utf8') !== b.widget; });
+  console.log(`\n--widgets-only: ${changed.length}/${built.length} widget(s) differ from the app's current store`);
+  for (const b of changed) console.log('  ~ widgets/' + b.widgetName + '  (' + fileById.get(b.p.id) + ')');
+  if (!APPLY) { console.log('\nnothing written — re-run with --widgets-only --apply'); process.exit(0); }
+  let bad = 0;
+  for (const b of changed) {
+    const w = path.join('widgets', b.widgetName);
+    if (fs.existsSync(w)) { const dest = path.join('_concept-backups', stamp, w); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.copyFileSync(w, dest); }
+    fs.writeFileSync(w, b.widget);
+    const wd = fs.readFileSync(w, 'utf8');
+    if (wd !== b.widget || /#3AADA0/i.test(wd) || !wd.includes(MOBFIX_ID) || !wd.includes(PHONE_TAG) || !wd.includes('kwH') || !wd.includes(b.accent)) { console.log('  ✗ ' + w); bad++; }
+  }
+  if (!fs.existsSync(PHONE_FILE) || fs.readFileSync(PHONE_FILE, 'utf8') !== PHONE_JS) fs.writeFileSync(PHONE_FILE, PHONE_JS);
+  if (bad) die(bad + ' widget receipt(s) failed');
+  console.log(`  ✓ ${changed.length} widget(s) written and read back · backups _concept-backups/${stamp}/ · pages and sitemap untouched`);
+  process.exit(0);
+}
 if (!APPLY) { console.log('\nnothing written — re-run with --apply'); process.exit(0); }
 
 /* ── write ── */

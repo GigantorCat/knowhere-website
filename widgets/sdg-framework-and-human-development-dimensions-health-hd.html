@@ -101,7 +101,7 @@ h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-
 
     <div class="cwrap" id="cwrap">
       <canvas id="cv" aria-label="Chain diagram from goals to SDG 3 health outcomes"></canvas>
-      <div class="ovl" id="ovl">1 goal on · 2 links lit</div>
+      <div class="ovl" id="ovl">1 goal on · 2 links lit · SDG 6: Safe water and sanitation</div>
     </div>
 
     <div class="sl">
@@ -155,7 +155,7 @@ h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-
     { n:12, factor:["Less pollution", "and waste"],        out:["Fewer illnesses", "from pollution"] }
   ];
 
-  const state = { active: new Set([6]), step: 2 };
+  const state = { active: new Set([6]), step: 2, last: 6 };
   const anim = goals.map(() => ({ tag:0, s1:0, s2:0 }));
 
   const canvas = document.getElementById("cv");
@@ -219,7 +219,7 @@ h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-
 
     const yP0 = h * 0.045, yP1 = h - Math.max(40, (ovl.offsetHeight || 0) + 6);
     const headY = yP0 + 14;
-    const yTop = yP0 + 46, yBot = yP1 - 16;
+    const yTop = yP0 + 60, yBot = yP1 - 16;
     const gap = (yBot - yTop) / 5;
     const xTag = w * 0.03;
     const xM = w * 0.43;
@@ -376,7 +376,8 @@ h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-
     const on = state.active.size;
     const links = on * state.step;
     const outs = state.step === 2 ? on : 0;
-    ovl.textContent = on + (on === 1 ? " goal on · " : " goals on · ") + links + (links === 1 ? " link lit" : " links lit");
+    const lg = goals.find(g => g.n === state.last && state.active.has(g.n));
+    ovl.textContent = on + (on === 1 ? " goal on · " : " goals on · ") + links + (links === 1 ? " link lit" : " links lit") + (lg && state.step >= 1 ? " · SDG " + lg.n + ": " + lg.factor.join(" ") : "");
     liveTag.textContent = "Step " + state.step + " of 2 · " + stepShort[state.step].toLowerCase();
     stepV.textContent = stepShort[state.step];
     statOn.textContent = on + " of 6";
@@ -388,7 +389,7 @@ h1{font-size:clamp(26px,6.5vw,44px);font-weight:800;letter-spacing:-0.03em;line-
     btn.addEventListener("click", () => {
       const n = parseInt(btn.dataset.g, 10);
       const nowOn = !state.active.has(n);
-      if (nowOn) state.active.add(n); else state.active.delete(n);
+      if (nowOn) { state.active.add(n); state.last = n; } else state.active.delete(n);
       btn.setAttribute("aria-pressed", nowOn ? "true" : "false");
       updateUI(); kick();
     });

@@ -208,12 +208,18 @@ canvas {
 }
 
 .tick-labels {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 14px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 9px;
   color: var(--ink-dim);
   padding: 0 2px;
+}
+
+.tick-labels span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
 }
 
 .stat-row {
@@ -350,10 +356,10 @@ canvas {
         style="--fill: 0%"
       >
       <div class="tick-labels">
-        <span>Naive</span>
-        <span>First contact</span>
-        <span>Sensitised</span>
-        <span>Re-exposure</span>
+        <span style="left:0%">Naive</span>
+        <span style="left:15%">First contact</span>
+        <span style="left:40%">Sensitised</span>
+        <span style="left:65%">Re-exposure</span>
       </div>
     </div>
 
@@ -419,13 +425,16 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   
   // Initialize mast cells
-  mastCells = [];
   const w = canvas.width / dpr;
   const h = canvas.height / dpr;
+  if (mastCells.length) { mastCells.forEach(m => { m.x = m.fx * w; m.y = m.fy * h; }); return; }
   for (let i = 0; i < 12; i++) {
+    const fx = Math.random() * 0.7 + 0.15, fy = Math.random() * 0.7 + 0.15;
     mastCells.push({
-      x: Math.random() * w * 0.7 + w * 0.15,
-      y: Math.random() * h * 0.7 + h * 0.15,
+      fx: fx,
+      fy: fy,
+      x: fx * w,
+      y: fy * h,
       primed: false,
       primingProgress: 0,
       releasing: false,
@@ -470,6 +479,7 @@ slider.addEventListener('input', (e) => {
   const val = parseInt(e.target.value);
   exposure = val;
   slider.style.setProperty('--fill', val + '%');
+  if (val < 65) mastCells.forEach(m => { m.releasing = false; m.releaseProgress = 0; });
   updatePhase();
   updateStats();
 });

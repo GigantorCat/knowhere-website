@@ -348,7 +348,7 @@ const bctx = buf.getContext('2d');
 let time = 0;
 let stressValue = 15;
 
-const adrAt = t => Math.max(0, Math.exp(-t * 8) * (t < 0.15 ? t / 0.15 : 1)) / 0.306;
+const adrAt = t => (t < 0.05 ? t / 0.05 : Math.exp(-(t - 0.05) * 16));
 const corAt = t => Math.min(1, t * 2.5) * (t > 0.3 ? 1 : t / 0.3);
 
 const acuteText = "Acute stress is sudden, intense, and short-lived — your body's adaptive response to immediate threat. When you encounter danger, adrenaline floods your system within seconds: heart rate spikes, pupils dilate, blood rushes to muscles, and glucose floods your bloodstream. This is the flight-or-fight-or-freeze response — freeze is the tonic immobility that can occur when neither fleeing nor fighting looks possible — refined over millions of years to give you maximum performance in the moment. The system is designed to switch on hard, then switch off completely once the threat passes. Your immune system actually gets a temporary boost during acute stress, preparing to fight potential infections from injuries. This is your body working exactly as evolved — a brief, intense mobilisation that saves your life.";
@@ -369,17 +369,18 @@ function updateStats() {
   const v = stressValue;
   
   const t = v / 100;
-  const adrDom = adrAt(t) * 0.38 > corAt(t) * 0.30;
+  const adrDom = v < 5 || adrAt(t) * 0.38 > corAt(t) * 0.30;
   
   if (v < 25) {
     durationTag.textContent = 'Acute phase';
-    canvasTag.textContent = adrDom ? 'Minutes: Adrenaline dominant' : 'Hours: Cortisol rising';
-    hormoneValue.textContent = adrDom ? 'Adrenaline' : 'Mixed';
+    const adrLeft = adrAt(t) >= 0.05;
+    canvasTag.textContent = adrDom ? 'Minutes: Adrenaline dominant' : (adrLeft ? "Minutes: Adrenaline fading" : "Hours: Cortisol rising");
+    hormoneValue.textContent = adrDom ? 'Adrenaline' : (adrLeft ? "Mixed" : "Cortisol");
     immuneValue.textContent = '100%';
   } else if (v < 50) {
     durationTag.textContent = 'Transition';
-    canvasTag.textContent = adrDom ? 'Hours: Adrenaline still dominant' : 'Hours: Cortisol rising';
-    hormoneValue.textContent = adrDom ? 'Adrenaline' : 'Mixed';
+    canvasTag.textContent = "Hours: Cortisol rising";
+    hormoneValue.textContent = "Cortisol";
     const immune = Math.round(100 - (v - 25) * 0.8);
     immuneValue.textContent = immune + '%';
   } else if (v < 75) {
@@ -445,7 +446,7 @@ function draw() {
   ctx.lineWidth = 2.5;
   ctx.globalCompositeOperation = 'lighter';
   ctx.beginPath();
-  for (let i = 0; i <= 100; i++) {
+  for (let i = 0; i <= stressValue; i++) {
     const t = i / 100;
     const x = 40 + (w - 80) * t;
     const y = cy - adrAt(t) * (h * 0.38);
@@ -458,13 +459,13 @@ function draw() {
   ctx.font = '11px JetBrains Mono';
   ctx.fillStyle = '#6A60D4';
   ctx.textAlign = 'center';
-  ctx.fillText('ADRENALINE', 40 + (w - 80) * 0.125, cy - h * 0.38 - 6);
+  ctx.fillText('ADRENALINE', 40 + (w - 80) * 0.05, cy - h * 0.38 - 6);
   
   // Cortisol curve (slow rise, sustained plateau)
   ctx.strokeStyle = '#FAC775';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  for (let i = 0; i <= 100; i++) {
+  for (let i = 0; i <= stressValue; i++) {
     const t = i / 100;
     const x = 40 + (w - 80) * t;
     const y = cy - corAt(t) * (h * 0.30);
@@ -475,8 +476,8 @@ function draw() {
   
   // Cortisol label
   ctx.fillStyle = '#FAC775';
-  ctx.textAlign = 'right';
-  ctx.fillText('CORTISOL', w - 45, cy - h * 0.30 - 6);
+  ctx.textAlign = "left";
+  if (stressValue >= 24) ctx.fillText("CORTISOL", Math.min(currentX + 8, w - 40 - ctx.measureText("CORTISOL").width), cy - corAt(progress) * (h * 0.30) - 8);
   
   // Current position pulse
   const pulseSize = 12 + Math.sin(time * 2.8) * 3;

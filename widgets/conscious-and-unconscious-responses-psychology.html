@@ -167,12 +167,12 @@ body{
     <button type="button" class="cu-play" id="cuPlay">▶ Fire the stimulus</button>
 
     <div class="cu-row"><span>Time since stimulus</span><b id="cuTimeV">0 ms</b></div>
-    <input type="range" class="cu-slider" id="cuTime" aria-label="Time since stimulus in milliseconds" min="0" max="200" step="1" value="0">
+    <input type="range" class="cu-slider" id="cuTime" aria-label="Time since stimulus in milliseconds" min="0" max="360" step="1" value="0">
     <div class="cu-ticks" aria-hidden="true">
       <span style="left:0">0 ms</span>
-      <span style="left:35%">70 ms</span>
-      <span style="left:50%">100 ms</span>
-      <span style="left:100%">200 ms</span>
+      <span style="left:13.9%">50 ms</span>
+      <span style="left:41.7%">150 ms</span>
+      <span style="left:100%">360 ms</span>
     </div>
 
     <div class="cu-stats">
@@ -185,7 +185,7 @@ body{
         <div class="cu-stat-value amb" id="cuStatC">0%</div>
       </div>
     </div>
-    <p class="cu-note">Example latencies: reflex ≈ 50–80 ms, conscious ≈ 150–250 ms. This model uses 70 ms and 200 ms.</p>
+    <p class="cu-note">Example latencies: the reflex lifts the hand at about 50 ms; you first feel it at about 150 ms; a chosen move comes later. This model uses 50 ms, 150 ms and 360 ms.</p>
   </section>
 
   <section class="cu-card">
@@ -196,7 +196,7 @@ body{
       <button type="button" class="cu-pill" data-mode="conscious" aria-pressed="false">Conscious</button>
     </div>
     <div class="cu-drop">
-      <p id="cuDrop">Both responses begin identically: a receptor in the skin fires and a sensory neuron, part of the somatic nervous system in the peripheral nervous system, carries the message into the spinal cord. Inside the cord the message is handled twice. An interneuron passes it straight to a motor neuron, which contracts the arm muscle: the spinal reflex, complete at about 70 ms in this model. At the same time the message is relayed up the cord to the brain, which registers the heat and sends its own command back down the cord to a motor neuron, finishing at about 200 ms. The spinal cord therefore has two roles here: it initiates the reflex and it relays messages to and from the brain.</p>
+      <p id="cuDrop">Both responses begin identically: a receptor in the skin fires and a sensory neuron, part of the somatic nervous system in the peripheral nervous system, carries the message into the spinal cord. Inside the cord the message is handled twice. An interneuron passes it straight to a motor neuron, which contracts the arm muscle: the spinal reflex, complete at about 50 ms in this model. At the same time the message is relayed up the cord to the brain, which registers the heat at about 150 ms (the moment you first feel it) and sends its own command back down the cord to a motor neuron, finishing at about 360 ms. The spinal cord therefore has two roles here: it initiates the reflex and it relays messages to and from the brain.</p>
     </div>
   </section>
 
@@ -241,11 +241,11 @@ body{
 
   // Model timeline in illustrative milliseconds
   const T1 = 25;   // sensory neuron -> spinal cord (shared)
-  const T2 = 70;   // reflex reaches motor neuron, hand moves
-  const TU = 85;   // message reaches brain
-  const TB = 135;  // brain processing done
-  const TD = 175;  // command back at spinal cord
-  const TC = 200;  // command reaches motor neuron
+  const T2 = 50;   // reflex reaches motor neuron, hand moves
+  const TU = 150;  // message reaches brain, you first feel it
+  const TB = 250;  // brain processing done
+  const TD = 320;  // command back at spinal cord
+  const TC = 360;  // command reaches motor neuron
   const PLAY_LABEL = "▶ Fire the stimulus";
 
   let t = 0;
@@ -255,9 +255,9 @@ body{
   let last = 0;
 
   const drops = {
-    both: "Both responses begin identically: a receptor in the skin fires and a sensory neuron, part of the somatic nervous system in the peripheral nervous system, carries the message into the spinal cord. Inside the cord the message is handled twice. An interneuron passes it straight to a motor neuron, which contracts the arm muscle: the spinal reflex, complete at about 70 ms in this model. At the same time the message is relayed up the cord to the brain, which registers the heat and sends its own command back down the cord to a motor neuron, finishing at about 200 ms. The spinal cord therefore has two roles here: it initiates the reflex and it relays messages to and from the brain.",
+    both: "Both responses begin identically: a receptor in the skin fires and a sensory neuron, part of the somatic nervous system in the peripheral nervous system, carries the message into the spinal cord. Inside the cord the message is handled twice. An interneuron passes it straight to a motor neuron, which contracts the arm muscle: the spinal reflex, complete at about 50 ms in this model. At the same time the message is relayed up the cord to the brain, which registers the heat at about 150 ms (the moment you first feel it) and sends its own command back down the cord to a motor neuron, finishing at about 360 ms. The spinal cord therefore has two roles here: it initiates the reflex and it relays messages to and from the brain.",
     reflex: "A spinal reflex is an unconscious response: involuntary, automatic and initiated in the spinal cord before the brain is involved. The reflex arc is sensory neuron → interneuron → motor neuron, with the interneuron sitting inside the grey matter of the cord. Because no processing by the brain is needed, the hand is already lifting while the sensory message is still travelling up to the brain. The brain is not left out: it is informed a moment later, which is why you feel the heat after the hand has moved. Speed is the adaptive advantage, because tissue damage is limited before awareness arrives.",
-    conscious: "A conscious response is processed by the brain and is voluntary, goal-directed and slower. The sensory message travels up the spinal cord through ascending tracts to the brain, where it is interpreted (you feel the heat and recognise what happened) and a decision is made: pull away, shake the hand, call out. The motor command then travels down the spinal cord through descending tracts to a motor neuron, which carries it out to the muscle. The round trip through the spinal cord to the brain and back is why conscious responses take roughly 150–250 ms rather than 50–80 ms. Conscious responses can be modified or withheld; a true spinal reflex cannot."
+    conscious: "A conscious response is processed by the brain and is voluntary, goal-directed and slower. The sensory message travels up the spinal cord through ascending tracts to the brain, where it is interpreted (you feel the heat and recognise what happened) and a decision is made: pull away, shake the hand, call out. The motor command then travels down the spinal cord through descending tracts to a motor neuron, which carries it out to the muscle. The round trip through the spinal cord to the brain and back is why a conscious response is slower: you only feel the heat at about 150 ms and the chosen move comes after that, while a reflex lifts the hand at about 50 ms. Conscious responses can be modified or withheld; a true spinal reflex cannot."
   };
   const liveText = { both: "Both pathways shown", reflex: "Reflex highlighted", conscious: "Conscious highlighted" };
 
@@ -366,13 +366,13 @@ body{
     const ms = Math.round(tt);
     if (ms <= 0) return "0 ms · hot surface touched";
     if (ms < T1) return ms + " ms · both on sensory neuron";
-    if (ms < 45) return ms + " ms · reflex at interneuron";
+    if (ms < 35) return ms + " ms · reflex at interneuron";
     if (ms < T2) return ms + " ms · reflex on motor neuron";
     if (ms < TU) return ms + " ms · hand moved · brain not told";
     if (ms < TB) return ms + " ms · brain told · you feel it";
     if (ms < TD) return ms + " ms · command descends the cord";
     if (ms < TC) return ms + " ms · command on motor neuron";
-    return "200 ms · done · hand moved at 70 ms";
+    return TC + " ms · done · hand moved at " + T2 + " ms";
   }
 
   function draw(){
